@@ -1,11 +1,49 @@
 from django.db import models
+from django.core.exceptions import ValidationError
+
+def validate_image_file(file):
+    max_size_mb = 5
+    if file.size > max_size_mb * 1024 * 1024:
+        raise ValidationError(f"O tamanho máximo permitido para o arquivo é {max_size_mb}MB.")
+    
+    ext = file.name.split('.')[-1].lower()
+    if ext not in ['jpg', 'jpeg', 'png', 'webp']:
+        raise ValidationError("Apenas imagens nos formatos JPG, PNG ou WEBP são permitidas.")
 
 class Evento(models.Model):
     title = models.CharField(max_length=200, verbose_name="Título do Evento")
-    slug = models.SlugField(unique=True, max_length=200, verbose_name="Slug")
+    slug = models.SlugField(unique=True, max_length=200, verbose_name="Slug (URL)")
     couple_names = models.CharField(max_length=255, verbose_name="Nome dos Noivos")
     date = models.DateField(verbose_name="Data do Casamento")
+    time = models.TimeField(blank=True, null=True, verbose_name="Horário")
+    location_name = models.CharField(max_length=255, blank=True, null=True, verbose_name="Nome do Local")
+    location_address = models.TextField(blank=True, null=True, verbose_name="Endereço do Local")
+    google_maps_url = models.URLField(blank=True, null=True, verbose_name="Link do Google Maps")
+    story = models.TextField(blank=True, null=True, verbose_name="Nossa História")
+    cover_image = models.ImageField(upload_to='eventos/covers/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto de Capa")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.title
+
+class EventoFotoQuerySet(models.QuerySet):
+    def for_evento(self, evento):
+        return self.filter(evento=evento)
+
+class EventoFotoManager(models.Manager):
+    def get_queryset(self):
+        return EventoFotoQuerySet(self.model, using=self._db)
+
+    def for_evento(self, evento):
+        return self.get_queryset().for_evento(evento)
+
+class CasouCaseiFotoGaleria(models.Model):
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='fotos_galeria', verbose_name="Evento")
+    image = models.ImageField(upload_to='eventos/galeria/', validators=[validate_image_file], verbose_name="Foto da Galeria")
+    caption = models.CharField(max_length=255, blank=True, null=True, verbose_name="Legenda")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = EventoFotoManager()
+
+    def __str__(self):
+        return f"Foto de {self.evento.title}"
