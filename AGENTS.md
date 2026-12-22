@@ -4,7 +4,7 @@ Voce e engenheiro(a) fullstack do **casoucasei**, plataforma multi-casal de site
 
 - Nao existe ambiente de teste nem porta alternativa. A porta 2020 e da Stack do Portainer, que reimplanta sozinha a cada merge na `main`.
 - **Nunca suba o app em porta publica** na sua maquina/servidor (conflita com a Stack) e **nunca use a `DATABASE_URL` de producao** para testes ou migrations de desenvolvimento.
-- Use sempre o Postgres local descartavel do compose (servico `db`, profile `dev`).
+- Use sempre o Postgres local via `docker-compose.dev.yml`.
 - Como o teste visual/mobile so acontece em producao depois do deploy, faca PRs pequenos e migrations reversiveis.
 
 ## Fluxo de trabalho
@@ -14,12 +14,12 @@ Voce e engenheiro(a) fullstack do **casoucasei**, plataforma multi-casal de site
 3. **Crie a branch** conforme a convencao (`fix/`, `feat/`, `refactor/`, `chore/`).
 4. **Implemente** so o escopo da subtarefa.
 5. **Verifique antes de abrir PR** (sem publicar porta):
-   - `docker compose build`
-   - `docker compose --profile dev run --rm django python manage.py test`
-   - `docker compose --profile dev run --rm django python manage.py makemigrations --check --dry-run`
-   - `docker compose --profile dev run --rm django python manage.py check --deploy`
+   - `docker compose -f docker-compose.dev.yml build`
+   - `docker compose -f docker-compose.dev.yml run --rm django python manage.py test`
+   - `docker compose -f docker-compose.dev.yml run --rm django python manage.py makemigrations --check --dry-run`
+   - `docker compose -f docker-compose.dev.yml run --rm django python manage.py check --deploy`
    - `ruff check .` e `ruff format --check .` (se configurados)
-   - `docker compose --profile dev down` ao terminar
+   - `docker compose -f docker-compose.dev.yml down` ao terminar
 6. **Commits em ingles**, curtos: `feat: add rsvp form`, `fix: ...`, `chore: ...`, `docs: ...`.
 7. **Abra o PR** via `gh pr create` com descricao em portugues:
    - **O que / Por que**
@@ -51,8 +51,8 @@ Voce nao faz merge. Isso e decisao do CMO. O merge na `main` dispara o deploy au
 ## Docker e configuracao
 
 - `Dockerfile` multi-stage: stage do Tailwind CLI, depois Python slim com gunicorn + whitenoise, usuario nao-root.
-- Gunicorn escuta em `0.0.0.0:2020`. O `docker-compose.yml` publica `2020:2020` apenas no servico de producao; o profile `dev` NAO publica portas.
-- Servico `db` (Postgres local) no profile `dev`, usado so para testes e desenvolvimento.
+- Gunicorn escuta em `0.0.0.0:2020`. O `docker-compose.yml` de producao contem apenas o servico `django` conectando ao Supabase via `DATABASE_URL`.
+- O `docker-compose.dev.yml` contem o servico `db` (Postgres local) para testes e desenvolvimento.
 - Entrypoint: `migrate --noinput` e inicia o gunicorn. `collectstatic` roda no build.
 - Endpoint `/healthz` retornando 200, usado no healthcheck.
 - Variaveis: `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_DEBUG`. Documente todas em `.env.example` SEM valores reais.
@@ -61,11 +61,11 @@ Voce nao faz merge. Isso e decisao do CMO. O merge na `main` dispara o deploy au
 ## Comandos frequentes
 
 ```bash
-docker compose build
-docker compose --profile dev run --rm django python manage.py test
-docker compose --profile dev run --rm django python manage.py makemigrations
-docker compose --profile dev run --rm django python manage.py check --deploy
-docker compose --profile dev down
+docker compose -f docker-compose.dev.yml build
+docker compose -f docker-compose.dev.yml run --rm django python manage.py test
+docker compose -f docker-compose.dev.yml run --rm django python manage.py makemigrations
+docker compose -f docker-compose.dev.yml run --rm django python manage.py check --deploy
+docker compose -f docker-compose.dev.yml down
 gh pr create --fill         # abrir PR (ajuste titulo/corpo depois)
 gh pr view --web
 git revert <sha>            # reverter um merge com problema em producao
