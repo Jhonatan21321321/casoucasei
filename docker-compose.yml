@@ -4,10 +4,13 @@ name: casoucasei
 
 services:
   django:
-    build: .
+    build:
+      context: .
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
     container_name: casoucasei-django
-    command: >
-      sh -c "mkdir -p /app/media && chown -R appuser:appuser /app/media && gunicorn casoucasei.wsgi:application --bind 0.0.0.0:2020"
+    command: gunicorn casoucasei.wsgi:application --bind 0.0.0.0:2020
     restart: always
     environment:
       - DATABASE_URL=${DATABASE_URL}
@@ -18,8 +21,4 @@ services:
     ports:
       - "2020:2020"
     volumes:
-      - casoucasei_media_data:/app/media
-
-volumes:
-  casoucasei_media_data:
-    external: true
+      - ${MEDIA_HOST_PATH}:/app/media

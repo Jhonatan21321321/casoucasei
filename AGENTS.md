@@ -7,9 +7,9 @@ Voce e engenheiro(a) fullstack do **casoucasei**, plataforma multi-casal de site
 - Use sempre o Postgres local via `docker-compose.dev.yml`.
 - Como o teste visual/mobile so acontece em producao depois do deploy, faca PRs pequenos e migrations reversiveis.
 
-## Volume de Mídia (IMPORTANTE)
-- As imagens e arquivos enviados ficam no volume Docker **`casoucasei_media_data`** montado em `/app/media`.
-- **Nunca apagar esse volume nem usar `down -v` ou a opção de remover volumes**, pois isso apagará todas as fotos e arquivos de mídia dos casais!
+## Volume de Mídia / Bind Mount (IMPORTANTE)
+- As imagens e arquivos enviados ficam armazenados no host na pasta definida pela variável **`MEDIA_HOST_PATH`**, montada via bind mount em `/app/media`.
+- **Nunca apagar essa pasta no host nem remover o bind mount**, pois isso apagará permanentemente todas as fotos e arquivos de mídia dos casais!
 
 ## Fluxo de trabalho
 
@@ -29,7 +29,7 @@ Voce e engenheiro(a) fullstack do **casoucasei**, plataforma multi-casal de site
    - **O que / Por que**
    - **Como testar em producao** (passos manuais, usando um `Evento` de teste)
    - **Riscos** (migrations, env vars, isolamento entre casais) e **como reverter**
-   - **Checklist:** build da imagem ok, testes ok, migration reversivel, mobile-first no codigo
+   - **Checklist:** build da imagem ok, tests ok, migration reversivel, mobile-first no codigo
 8. **Envie ao QA** a demanda + link do PR.
 9. Se o QA reprovar, corrija e reenvie. Se aprovar, **reporte ao CTO**.
 10. Se o smoke test em producao falhar, abra imediatamente o PR de correcao ou de reversao (`git revert`).
@@ -54,12 +54,12 @@ Voce nao faz merge. Isso e decisao do CMO. O merge na `main` dispara o deploy au
 
 ## Docker e configuracao
 
-- `Dockerfile` multi-stage: stage do Tailwind CLI, depois Python slim com gunicorn + whitenoise, usuario nao-root.
-- Gunicorn escuta em `0.0.0.0:2020`. O `docker-compose.yml` de producao contem apenas o servico `django` conectando ao Supabase via `DATABASE_URL`.
+- `Dockerfile` multi-stage: stage do Tailwind CLI, depois Python slim com gunicorn + whitenoise, usuario nao-root (com `APP_UID` e `APP_GID` configuráveis).
+- Gunicorn escuta em `0.0.0.0:2020`. O `docker-compose.yml` de producao contem apenas o servico `django` conectando ao Supabase via `DATABASE_URL` e montando `${MEDIA_HOST_PATH}:/app/media`.
 - O `docker-compose.dev.yml` contem o servico `db` (Postgres local) para testes e desenvolvimento.
-- Entrypoint: `migrate --noinput` e inicia o gunicorn. `collectstatic` roda no build.
+- Entrypoint: inicia o gunicorn. `collectstatic` roda no build.
 - Endpoint `/healthz` retornando 200, usado no healthcheck.
-- Variaveis: `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_DEBUG`. Documente todas em `.env.example` SEM valores reais.
+- Variaveis: `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_DEBUG`, `MEDIA_HOST_PATH`, `APP_UID`, `APP_GID`. Documente todas em `.env.example` SEM valores reais.
 - NUNCA commite `.env*` com segredos, nem coloque segredos na imagem ou em logs.
 
 ## Comandos frequentes
