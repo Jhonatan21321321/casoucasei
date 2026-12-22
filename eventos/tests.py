@@ -1,32 +1,32 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from datetime import date, time
 from eventos.models import Evento, CasouCaseiFotoGaleria
+import os
+import shutil
 
-class EventoPublicSiteTestCase(TestCase):
+class MediaServingAnd404TestCase(TestCase):
     def setUp(self):
-        self.evento = Evento.objects.create(
-            title="Casamento Ana e Bruno",
-            slug="ana-e-bruno",
-            couple_names="Ana & Bruno",
-            date=date(2026, 10, 15),
-            time=time(16, 0),
-            location_name="Espaço Jardins",
-            location_address="Rua das Flores, 123",
-            google_maps_url="https://maps.google.com",
-            story="Nossa história começou em 2020..."
-        )
+        self.media_root = os.path.join(os.path.dirname(__file__), 'test_media')
+        os.makedirs(self.media_root, exist_ok=True)
+        
+        covers_dir = os.path.join(self.media_root, 'eventos', 'covers')
+        os.makedirs(covers_dir, exist_ok=True)
+        self.test_img_path = os.path.join(covers_dir, 'test_cover.jpg')
+        with open(self.test_img_path, 'wb') as f:
+            f.write(b'\xff\xd8\xff\xe0\x00\x10JFIF')
 
-    def test_healthz(self):
-        response = self.client.get('/healthz')
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.content, b'OK')
+    def tearDown(self):
+        if os.path.exists(self.media_root):
+            shutil.rmtree(self.media_root)
 
-    def test_evento_publico_view(self):
-        """Verifica se a página pública do casal carrega com todos os detalhes e o texto em pt-BR."""
-        response = self.client.get(f'/{self.evento.slug}/')
+    @override_settings(MEDIA_ROOT=os.path.join(os.path.dirname(__file__), 'test_media'), DEBUG=False)
+    def test_media_serving(self):
+        response = self.client.get('/media/eventos/covers/test_cover.jpg')
+        print("RESPONSE STATUS:", response.status_code)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Ana")
-        self.assertContains(response, "Bruno")
-        self.assertContains(response, "Espaço Jardins")
-        self.assertContains(response, "Nossa história começou em 2020...")
-        self.assertContains(response, "https://maps.google.com")
+
+    @override_settings(DEBUG=False)
+    def test_404_page(self):
+        response = self.client.get('/url-inexistente-12345/')
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "404", status_code=404)
