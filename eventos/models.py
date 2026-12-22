@@ -1,3 +1,4 @@
+from django.contrib.auth.hashers import make_password, check_password
 from django.db import models
 from django.core.exceptions import ValidationError
 
@@ -14,6 +15,7 @@ class Evento(models.Model):
     title = models.CharField(max_length=200, verbose_name="Título do Evento")
     slug = models.SlugField(unique=True, max_length=200, verbose_name="Slug (URL)")
     couple_names = models.CharField(max_length=255, verbose_name="Nome dos Noivos")
+    couple_pin = models.CharField(max_length=128, blank=True, null=True, verbose_name="Senha do Painel (Hash)")
     date = models.DateField(verbose_name="Data do Casamento")
     time = models.TimeField(blank=True, null=True, verbose_name="Horário")
     location_name = models.CharField(max_length=255, blank=True, null=True, verbose_name="Nome do Local")
@@ -22,6 +24,15 @@ class Evento(models.Model):
     story = models.TextField(blank=True, null=True, verbose_name="Nossa História")
     cover_image = models.ImageField(upload_to='eventos/covers/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto de Capa")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def set_password(self, raw_password):
+        self.couple_pin = make_password(raw_password)
+        self.save()
+
+    def check_password(self, raw_password):
+        if not self.couple_pin:
+            return False
+        return check_password(raw_password, self.couple_pin)
 
     def __str__(self):
         return self.title

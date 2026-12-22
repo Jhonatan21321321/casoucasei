@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Casal - {{ evento.title }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-100 shadow-sm py-4 px-6 flex justify-between items-center">
+        <div>
+            <h1 class="font-serif font-bold text-lg text-slate-900">{{ evento.couple_names }}</h1>
+            <p class="text-xs text-rose-600 font-medium">Painel de Controle</p>
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="{% url 'evento_publico_view' evento.slug %}" target="_blank" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-lg">Ver Site ↗</a>
+            <a href="{% url 'casal_logout_view' evento.slug %}" class="text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 px-3 py-1.5 rounded-lg">Sair</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 py-8 w-full space-y-8">
+        
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-lg text-sm bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Resumo / Estatísticas -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm text-center">
+                <p class="text-xs font-semibold text-slate-400 uppercase">Confirmados</p>
+                <p class="text-3xl font-serif font-bold text-emerald-600 mt-1">{{ total_confirmados }}</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm text-center">
+                <p class="text-xs font-semibold text-slate-400 uppercase">Recusados</p>
+                <p class="text-3xl font-serif font-bold text-rose-600 mt-1">{{ total_recusados }}</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm text-center">
+                <p class="text-xs font-semibold text-slate-400 uppercase">Pendentes</p>
+                <p class="text-3xl font-serif font-bold text-amber-600 mt-1">{{ total_pendentes }}</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm text-center">
+                <p class="text-xs font-semibold text-slate-400 uppercase">Total Convidados</p>
+                <p class="text-3xl font-serif font-bold text-slate-900 mt-1">{{ total_geral }}</p>
+            </div>
+        </div>
+
+        <!-- Lista de Convidados -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-serif font-bold text-slate-900">Lista de Convidados</h2>
+                    <p class="text-xs text-slate-500">Gerencie e filtre as confirmações de presença.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <form method="GET" class="flex items-center gap-2 w-full sm:w-auto">
+                        <select name="status" onchange="this.form.submit()" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <option value="">Todos os status</option>
+                            <option value="CONFIRMADO" {% if status_filter == 'CONFIRMADO' %}selected{% endif %}>Confirmados</option>
+                            <option value="PENDENTE" {% if status_filter == 'PENDENTE' %}selected{% endif %}>Pendentes</option>
+                            <option value="RECUSADO" {% if status_filter == 'RECUSADO' %}selected{% endif %}>Recusados</option>
+                        </select>
+                    </form>
+                    <a href="{% url 'casal_convidados_csv_view' evento.slug %}" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium py-2 px-4 rounded-lg transition duration-200 shadow-sm text-center">
+                        📥 Exportar CSV
+                    </a>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-100">
+                            <th class="py-3 px-6 font-semibold">Nome</th>
+                            <th class="py-3 px-6 font-semibold">E-mail / Telefone</th>
+                            <th class="py-3 px-6 font-semibold">Status</th>
+                            <th class="py-3 px-6 font-semibold">Acompanhante</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for c in convidados %}
+                            <tr class="hover:bg-slate-50/50">
+                                <td class="py-4 px-6 font-medium text-slate-900">{{ c.name }}</td>
+                                <td class="py-4 px-6 text-slate-600 text-xs">
+                                    {{ c.email|default:"-" }}<br>
+                                    <span class="text-slate-400">{{ c.phone|default:"" }}</span>
+                                </td>
+                                <td class="py-4 px-6">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold
+                                        {% if c.status == 'CONFIRMADO' %}bg-emerald-100 text-emerald-800
+                                        {% elif c.status == 'RECUSADO' %}bg-rose-100 text-rose-800
+                                        {% else %}bg-amber-100 text-amber-800{% endif %}">
+                                        {{ c.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-6 text-xs text-slate-600">
+                                    {% if c.plus_one_allowed %}
+                                        {% if c.plus_one_name %}
+                                            <span class="font-medium text-slate-800">{{ c.plus_one_name }}</span>
+                                        {% else %}
+                                            <span class="text-amber-600 italic">Permitido (não informado)</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-slate-400">Não permitido</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="py-8 text-center text-slate-400 text-sm">Nenhum convidado encontrado.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-xs text-slate-400">
+        CasouCasei &copy; 2026
+    </footer>
+</body>
+</html>
