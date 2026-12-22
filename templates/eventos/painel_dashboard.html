@@ -20,7 +20,7 @@
     </nav>
 
     <!-- Main Content -->
-    <main class="max-w-5xl mx-auto px-4 py-8 w-full space-y-8">
+    <main class="max-w-5xl mx-auto px-4 py-8 w-full space-y-10">
         
         {% if messages %}
             <div class="space-y-2">
@@ -49,6 +49,46 @@
             <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm text-center">
                 <p class="text-xs font-semibold text-slate-400 uppercase">Total Convidados</p>
                 <p class="text-3xl font-serif font-bold text-slate-900 mt-1">{{ total_geral }}</p>
+            </div>
+        </div>
+
+        <!-- Moderação do Mural de Mensagens -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-6 border-b border-slate-100">
+                <h2 class="text-lg font-serif font-bold text-slate-900">Mural de Recados (Moderação)</h2>
+                <p class="text-xs text-slate-500">Aprove ou remova as mensagens enviadas pelos convidados.</p>
+            </div>
+
+            <div class="divide-y divide-slate-100">
+                {% for m in mensagens %}
+                    <div class="p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-semibold text-slate-900 text-sm">{{ m.author_name }}</h4>
+                                <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if m.status == 'APROVADO' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                    {{ m.get_status_display }}
+                                </span>
+                                <span class="text-xs text-slate-400">{{ m.created_at|date:"d/m/Y H:i" }}</span>
+                            </div>
+                            <p class="text-slate-600 text-sm whitespace-pre-line">{{ m.message }}</p>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <form method="POST" action="{% url 'casal_mensagem_acao_view' evento.slug m.id %}">
+                                {% csrf_token %}
+                                {% if m.status == 'PENDENTE' %}
+                                    <button type="submit" name="acao" value="aprovar" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium py-2 px-3 rounded-lg transition duration-200 shadow-sm">
+                                        Aprovar
+                                    </button>
+                                {% endif %}
+                                <button type="submit" name="acao" value="remover" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-medium py-2 px-3 rounded-lg transition duration-200">
+                                    Remover
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="py-8 text-center text-slate-400 text-sm">Nenhuma mensagem enviada até o momento.</p>
+                {% endfor %}
             </div>
         </div>
 

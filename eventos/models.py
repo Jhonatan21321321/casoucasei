@@ -58,3 +58,31 @@ class CasouCaseiFotoGaleria(models.Model):
 
     def __str__(self):
         return f"Foto de {self.evento.title}"
+
+class MensagemQuerySet(models.QuerySet):
+    def for_evento(self, evento):
+        return self.filter(evento=evento)
+
+class MensagemManager(models.Manager):
+    def get_queryset(self):
+        return MensagemQuerySet(self.model, using=self._db)
+
+    def for_evento(self, evento):
+        return self.get_queryset().for_evento(evento)
+
+class CasouCaseiMensagem(models.Model):
+    STATUS_CHOICES = [
+        ('PENDENTE', 'Pendente'),
+        ('APROVADO', 'Aprovado'),
+    ]
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='mensagens', verbose_name="Evento")
+    author_name = models.CharField(max_length=150, verbose_name="Nome do Convidado")
+    message = models.TextField(max_length=500, verbose_name="Mensagem")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDENTE', verbose_name="Status")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = MensagemManager()
+
+    def __str__(self):
+        return f"{self.author_name} - {self.evento.title} ({self.status})"
