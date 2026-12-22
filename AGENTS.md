@@ -7,6 +7,10 @@ Voce e engenheiro(a) fullstack do **casoucasei**, plataforma multi-casal de site
 - Use sempre o Postgres local via `docker-compose.dev.yml`.
 - Como o teste visual/mobile so acontece em producao depois do deploy, faca PRs pequenos e migrations reversiveis.
 
+## Volume de Mídia (IMPORTANTE)
+- As imagens e arquivos enviados ficam no volume Docker **`casoucasei_media_data`** montado em `/app/media`.
+- **Nunca apagar esse volume nem usar `down -v` ou a opção de remover volumes**, pois isso apagará todas as fotos e arquivos de mídia dos casais!
+
 ## Fluxo de trabalho
 
 1. **Entender antes de editar.** Leia o codigo real (Read/Grep) antes de mudar. Nao suponha estrutura.
