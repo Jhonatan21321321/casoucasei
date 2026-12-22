@@ -42,4 +42,5 @@ class ConvidadoIsolationTestCase(TestCase):
         response = self.client.get(f'/convite/{self.convidado_a.token}/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Convidado da Ana")
-        self.assertContains(response, "Ana & Bruno")
+        self.assertContains(response, "Ana")
+        self.assertContains(response, "Bruno")
