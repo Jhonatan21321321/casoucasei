@@ -1,9 +1,13 @@
 version: '3.8'
 
+name: casoucasei
+
 services:
   django:
     build: .
-    command: gunicorn casoucasei.wsgi:application --bind 0.0.0.0:2020
+    container_name: casoucasei-django
+    command: >
+      sh -c "mkdir -p /app/media && chown -R appuser:appuser /app/media && gunicorn casoucasei.wsgi:application --bind 0.0.0.0:2020"
     restart: always
     environment:
       - DATABASE_URL=${DATABASE_URL}
@@ -13,3 +17,9 @@ services:
       - DJANGO_DEBUG=False
     ports:
       - "2020:2020"
+    volumes:
+      - casoucasei_media_data:/app/media
+
+volumes:
+  casoucasei_media_data:
+    external: true
