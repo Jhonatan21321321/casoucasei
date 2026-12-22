@@ -11,6 +11,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('healthz', healthz, name='healthz'),
     path('', include('convidados.urls')),
+    path('', include('eventos.urls')),
 ]
 
 if settings.MEDIA_URL:
