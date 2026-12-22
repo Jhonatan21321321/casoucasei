@@ -34,4 +34,5 @@ USER appuser
 
 EXPOSE 2020
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn casoucasei.wsgi:application --bind 0.0.0.0:2020"]
+ENTRYPOINT ["./entrypoint.sh"]
+CMD ["gunicorn", "casoucasei.wsgi:application", "--bind", "0.0.0.0:2020"]
