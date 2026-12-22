@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
-from eventos.models import Evento
+from eventos.models import Evento, CasouCaseiMensagem
 from convidados.models import Convidado
 import csv
 
@@ -31,8 +31,9 @@ def casal_dashboard_view(request, slug):
         return redirect('casal_login_view', slug=slug)
         
     convidados = Convidado.objects.for_evento(evento)
+    mensagens = CasouCaseiMensagem.objects.for_evento(evento).order_by('-created_at')
     
-    # Filtro de status
+    # Filtro de status de convidados
     status_filter = request.GET.get('status', '')
     if status_filter in ['PENDENTE', 'CONFIRMADO', 'RECUSADO']:
         convidados = convidados.filter(status=status_filter)
@@ -45,12 +46,32 @@ def casal_dashboard_view(request, slug):
     return render(request, 'eventos/painel_dashboard.html', {
         'evento': evento,
         'convidados': convidados,
+        'mensagens': mensagens,
         'total_confirmados': total_confirmados,
         'total_recusados': total_recusados,
         'total_pendentes': total_pendentes,
         'total_geral': total_geral,
         'status_filter': status_filter,
     })
+
+def casal_mensagem_acao_view(request, slug, msg_id):
+    evento = get_object_or_404(Evento, slug=slug)
+    
+    if not request.session.get(f'evento_painel_{evento.id}'):
+        return redirect('casal_login_view', slug=slug)
+        
+    mensagem = get_object_or_404(CasouCaseiMensagem, id=msg_id, evento=evento)
+    acao = request.POST.get('acao')
+    
+    if acao == 'aprovar':
+        mensagem.status = 'APROVADO'
+        mensagem.save()
+        messages.success(request, 'Mensagem aprovada com sucesso!')
+    elif acao == 'remover':
+        mensagem.delete()
+        messages.success(request, 'Mensagem removida com sucesso!')
+        
+    return redirect('casal_dashboard_view', slug=slug)
 
 def casal_convidados_csv_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
