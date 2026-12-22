@@ -1,8 +1,15 @@
 version: '3.8'
 
+name: casoucasei
+
 services:
   django:
-    build: .
+    build:
+      context: .
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
+    container_name: casoucasei-django
     command: gunicorn casoucasei.wsgi:application --bind 0.0.0.0:2020
     restart: always
     environment:
@@ -13,3 +20,5 @@ services:
       - DJANGO_DEBUG=False
     ports:
       - "2020:2020"
+    volumes:
+      - ${MEDIA_HOST_PATH}:/app/media

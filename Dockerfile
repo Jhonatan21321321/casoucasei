@@ -22,7 +22,14 @@ COPY --from=tailwind-builder /app/static/css /app/static/css
 
 RUN python manage.py collectstatic --noinput || true
 
-RUN useradd -m appuser && chown -R appuser:appuser /app
+ARG APP_UID=1000
+ARG APP_GID=1000
+
+RUN groupadd -g ${APP_GID} appgroup && \
+    useradd -l -u ${APP_UID} -g appgroup -m appuser && \
+    mkdir -p /app/media && \
+    chown -R appuser:appgroup /app
+
 USER appuser
 
 EXPOSE 2020

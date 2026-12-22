@@ -1,5 +1,7 @@
 version: '3.8'
 
+name: casoucasei-dev
+
 services:
   db:
     image: postgres:15-alpine
@@ -13,10 +15,16 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
   django:
-    build: .
+    build:
+      context: .
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
+    container_name: casoucasei-django-dev
     command: gunicorn casoucasei.wsgi:application --bind 0.0.0.0:2020
     volumes:
       - .:/app
+      - ${MEDIA_HOST_PATH:-./media}:/app/media
     environment:
       - DATABASE_URL=postgres://postgres:postgres@db:5432/casoucasei
       - DJANGO_SECRET_KEY=django-insecure-dev-key-change-me
