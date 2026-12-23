@@ -117,23 +117,25 @@
 
         <!-- Moderação do Mural de Mensagens -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-            <div class="p-6 border-b border-slate-100">
-                <h2 class="text-lg font-serif font-bold text-slate-900">Mural de Recados (Moderação)</h2>
-                <p class="text-xs text-slate-500">Aprove ou remova as mensagens enviadas pelos convidados.</p>
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <div>
+                    <h2 class="text-lg font-serif font-bold text-slate-900">Mural de Recados (Moderação)</h2>
+                    <p class="text-xs text-slate-500">Aprove ou remova os recados enviados pelos convidados.</p>
+                </div>
             </div>
 
             <div class="divide-y divide-slate-100">
                 {% for m in mensagens %}
-                    <div class="p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div class="p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 {% if m.status == 'PENDENTE' %}bg-amber-50/40{% endif %}">
                         <div class="space-y-1">
                             <div class="flex items-center gap-2">
                                 <h4 class="font-semibold text-slate-900 text-sm">{{ m.author_name }}</h4>
-                                <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if m.status == 'APROVADO' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if m.status == 'APROVADO' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800 animate-pulse{% endif %}">
                                     {{ m.get_status_display }}
                                 </span>
                                 <span class="text-xs text-slate-400">{{ m.created_at|date:"d/m/Y H:i" }}</span>
                             </div>
-                            <p class="text-slate-600 text-sm whitespace-pre-line">{{ m.message }}</p>
+                            <p class="text-slate-700 text-sm whitespace-pre-line">{{ m.message }}</p>
                         </div>
                         <div class="flex items-center gap-2 w-full sm:w-auto">
                             <form method="POST" action="{% url 'casal_mensagem_acao_view' evento.slug m.id %}">
