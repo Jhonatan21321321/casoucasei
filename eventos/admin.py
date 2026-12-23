@@ -1,5 +1,33 @@
+from django import forms
 from django.contrib import admin
+from django.contrib.auth.hashers import make_password
 from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente
+
+class EventoAdminForm(forms.ModelForm):
+    senha_painel = forms.CharField(
+        required=False,
+        widget=forms.PasswordInput(attrs={'placeholder': 'Deixe em branco para manter a atual'}),
+        label="Senha do Painel (Nova)"
+    )
+
+    class Meta:
+        model = Evento
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Se já existe instância, não exibimos o hash, mas deixamos claro que há senha configurada se couple_pin estiver preenchido
+        if self.instance and self.instance.pk and self.instance.couple_pin:
+            self.fields['senha_painel'].help_text = "Senha configurada (preencha apenas se desejar alterá-la)."
+
+    def save(self, commit=True):
+        evento = super().save(commit=False)
+        senha = self.cleaned_data.get('senha_painel')
+        if senha:
+            evento.couple_pin = make_password(senha)
+        if commit:
+            evento.save()
+        return evento
 
 class CasouCaseiFotoGaleriaInline(admin.TabularInline):
     model = CasouCaseiFotoGaleria
@@ -15,11 +43,12 @@ class CasouCaseiPresenteInline(admin.TabularInline):
 
 @admin.register(Evento)
 class EventoAdmin(admin.ModelAdmin):
+    form = EventoAdminForm
     list_display = ('title', 'slug', 'couple_names', 'date', 'time')
     prepopulated_fields = {'slug': ('title',)}
     inlines = [CasouCaseiFotoGaleriaInline, CasouCaseiMensagemInline, CasouCaseiPresenteInline]
     search_fields = ('title', 'couple_names', 'slug')
-    fields = ('title', 'slug', 'couple_names', 'couple_pin', 'pix_key', 'pix_key_type', 'date', 'time', 'location_name', 'location_address', 'google_maps_url', 'story', 'cover_image')
+    fields = ('title', 'slug', 'couple_names', 'senha_painel', 'pix_key', 'pix_key_type', 'date', 'time', 'location_name', 'location_address', 'google_maps_url', 'story', 'cover_image')
 
 @admin.register(CasouCaseiMensagem)
 class CasouCaseiMensagemAdmin(admin.ModelAdmin):
