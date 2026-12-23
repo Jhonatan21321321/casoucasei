@@ -8,13 +8,17 @@ import csv
 def casal_login_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     
-    # Se o usuário está logado via Django (Google/Allauth), verificar se o e-mail bate com couple_email do evento
+    # Verificar se o usuário veio de um login Google com e-mail não autorizado
+    unauthorized_email = request.session.pop('unauthorized_google_email', None)
+    if unauthorized_email:
+        messages.error(request, f'O e-mail ({unauthorized_email}) não está vinculado a um casamento cadastrado.')
+
+    # Se o usuário está logado via Django (Google/Allauth), verificar se o e-mail bate com couple_email ou couple_emails do evento
     if request.user.is_authenticated and request.user.email:
-        if evento.couple_email and request.user.email.lower() == evento.couple_email.lower():
+        if evento.is_email_authorized(request.user.email):
             request.session[f'evento_painel_{evento.id}'] = True
             return redirect('casal_dashboard_view', slug=slug)
         elif request.method == 'GET' and not request.session.get(f'evento_painel_{evento.id}'):
-            # Usuário logado mas sem vínculo a este evento específico
             messages.warning(request, f'A conta Google ({request.user.email}) não está vinculada a este casamento. Entre com a conta correta ou utilize a senha do painel.')
 
     if request.method == 'POST':
@@ -39,7 +43,7 @@ def casal_dashboard_view(request, slug):
     # Verificar se tem sessão ou se é o usuário Google vinculado
     authorized = request.session.get(f'evento_painel_{evento.id}')
     if not authorized and request.user.is_authenticated and request.user.email:
-        if evento.couple_email and request.user.email.lower() == evento.couple_email.lower():
+        if evento.is_email_authorized(request.user.email):
             authorized = True
             request.session[f'evento_painel_{evento.id}'] = True
 

@@ -1,15 +1,17 @@
-from django.test import TestCase, override_settings
+from django.test import TestCase, RequestFactory
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 from datetime import date
 from eventos.models import Evento
+from eventos.adapters import CasouCaseiSocialAccountAdapter
 
-class GoogleLoginIsolationTestCase(TestCase):
+class GoogleOAuthAdapterTestCase(TestCase):
     def setUp(self):
         self.evento_a = Evento.objects.create(
             title="Casamento Ana e Bruno",
             slug="ana-e-bruno",
             couple_names="Ana & Bruno",
-            couple_email="ana@example.com",
+            couple_emails="ana@example.com, noivos.ana@gmail.com",
             date=date(2026, 10, 15)
         )
         self.evento_b = Evento.objects.create(
@@ -44,10 +46,30 @@ class GoogleLoginIsolationTestCase(TestCase):
         response = self.client.get(f'/{self.evento_b.slug}/painel/')
         self.assertRedirects(response, f'/{self.evento_b.slug}/painel/login/')
 
-    def test_google_login_callback_unlinked_user_warning(self):
-        """Usuário sem vínculo vê mensagem de aviso clara ao acessar o login."""
-        unlinked_user = User.objects.create_user(username="other", email="other@example.com", password="password")
-        self.client.force_login(unlinked_user)
-        response = self.client.get(f'/{self.evento_a.slug}/painel/login/')
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "não está vinculada a este casamento")
+    def test_social_account_adapter_authorization(self):
+        """Testa o adapter pre_social_login permitindo e-mails autorizados e bloqueando não autorizados."""
+        adapter = CasouCaseiSocialAccountAdapter()
+        
+        # Mock sociallogin object
+        class EmailObj:
+            def __init__(self, email):
+                self.email = email
+        class SocialLoginMock:
+            def __init__(self, email):
+                self.email_addresses = [EmailObj(email)]
+
+        rf = RequestFactory()
+        request = rf.get('/')
+        request.session = {}
+
+        # E-mail autorizado (segundo e-mail da lista couple_emails)
+        social_login_valid = SocialLoginMock("noivos.ana@gmail.com")
+        # Não deve levantar exceção
+        adapter.pre_social_login(request, social_login_valid)
+
+        # E-mail não autorizado
+        social_login_invalid = SocialLoginMock("hacker@example.com")
+        with self.assertRaises(PermissionDenied):
+            adapter.pre_social_login(request, social_login_invalid)
+        
+        self.assertEqual(request.session.get('unauthorized_google_email'), "hacker@example.com")
