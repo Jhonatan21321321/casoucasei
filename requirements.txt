@@ -4,6 +4,7 @@ whitenoise
 dj-database-url
 psycopg[binary]
 Pillow
-django-allauth
+django-allauth[socialaccount]
+PyJWT[crypto]
 requests
 requests-oauthlib
