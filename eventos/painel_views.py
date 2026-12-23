@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
-from eventos.models import Evento, CasouCaseiMensagem
+from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente
 from convidados.models import Convidado
 import csv
 
@@ -32,7 +32,17 @@ def casal_dashboard_view(request, slug):
         
     convidados = Convidado.objects.for_evento(evento)
     mensagens = CasouCaseiMensagem.objects.for_evento(evento).order_by('-created_at')
+    contribuicoes = CasouCaseiContribuicaoPresente.objects.for_evento(evento).order_by('-created_at')
     
+    if request.method == 'POST':
+        pix_key = request.POST.get('pix_key', '').strip()
+        pix_key_type = request.POST.get('pix_key_type', '').strip()
+        evento.pix_key = pix_key
+        evento.pix_key_type = pix_key_type
+        evento.save()
+        messages.success(request, 'Chave Pix atualizada com sucesso!')
+        return redirect('casal_dashboard_view', slug=slug)
+
     # Filtro de status de convidados
     status_filter = request.GET.get('status', '')
     if status_filter in ['PENDENTE', 'CONFIRMADO', 'RECUSADO']:
@@ -47,6 +57,7 @@ def casal_dashboard_view(request, slug):
         'evento': evento,
         'convidados': convidados,
         'mensagens': mensagens,
+        'contribuicoes': contribuicoes,
         'total_confirmados': total_confirmados,
         'total_recusados': total_recusados,
         'total_pendentes': total_pendentes,
@@ -70,6 +81,25 @@ def casal_mensagem_acao_view(request, slug, msg_id):
     elif acao == 'remover':
         mensagem.delete()
         messages.success(request, 'Mensagem removida com sucesso!')
+        
+    return redirect('casal_dashboard_view', slug=slug)
+
+def casal_contribuicao_acao_view(request, slug, contrib_id):
+    evento = get_object_or_404(Evento, slug=slug)
+    
+    if not request.session.get(f'evento_painel_{evento.id}'):
+        return redirect('casal_login_view', slug=slug)
+        
+    contrib = get_object_or_404(CasouCaseiContribuicaoPresente, id=contrib_id, presente__evento=evento)
+    acao = request.POST.get('acao')
+    
+    if acao == 'confirmar':
+        contrib.status = 'CONFIRMADO'
+        contrib.save()
+        messages.success(request, 'Recebimento do presente confirmado com sucesso!')
+    elif acao == 'remover':
+        contrib.delete()
+        messages.success(request, 'Contribuição removida com sucesso!')
         
     return redirect('casal_dashboard_view', slug=slug)
 

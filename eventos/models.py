@@ -16,6 +16,8 @@ class Evento(models.Model):
     slug = models.SlugField(unique=True, max_length=200, verbose_name="Slug (URL)")
     couple_names = models.CharField(max_length=255, verbose_name="Nome dos Noivos")
     couple_pin = models.CharField(max_length=128, blank=True, null=True, verbose_name="Senha do Painel (Hash)")
+    pix_key = models.CharField(max_length=255, blank=True, null=True, verbose_name="Chave Pix (Global do Casal)")
+    pix_key_type = models.CharField(max_length=50, blank=True, null=True, verbose_name="Tipo da Chave Pix")
     date = models.DateField(verbose_name="Data do Casamento")
     time = models.TimeField(blank=True, null=True, verbose_name="Horário")
     location_name = models.CharField(max_length=255, blank=True, null=True, verbose_name="Nome do Local")
@@ -86,3 +88,55 @@ class CasouCaseiMensagem(models.Model):
 
     def __str__(self):
         return f"{self.author_name} - {self.evento.title} ({self.status})"
+
+class PresenteQuerySet(models.QuerySet):
+    def for_evento(self, evento):
+        return self.filter(evento=evento)
+
+class PresenteManager(models.Manager):
+    def get_queryset(self):
+        return PresenteQuerySet(self.model, using=self._db)
+
+    def for_evento(self, evento):
+        return self.get_queryset().for_evento(evento)
+
+class CasouCaseiPresente(models.Model):
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='presentes', verbose_name="Evento")
+    name = models.CharField(max_length=200, verbose_name="Nome do Presente")
+    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Valor (R$)")
+    image = models.ImageField(upload_to='eventos/presentes/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto do Presente")
+    pix_key_override = models.CharField(max_length=255, blank=True, null=True, verbose_name="Chave Pix Específica (Opcional)")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = PresenteManager()
+
+    def __str__(self):
+        return f"{self.name} - R$ {self.price} ({self.evento.title})"
+
+class ContribuicaoPresenteQuerySet(models.QuerySet):
+    def for_evento(self, evento):
+        return self.filter(presente__evento=evento)
+
+class ContribuicaoPresenteManager(models.Manager):
+    def get_queryset(self):
+        return ContribuicaoPresenteQuerySet(self.model, using=self._db)
+
+    def for_evento(self, evento):
+        return self.get_queryset().for_evento(evento)
+
+class CasouCaseiContribuicaoPresente(models.Model):
+    STATUS_CHOICES = [
+        ('PENDENTE', 'Pendente de Confirmação'),
+        ('CONFIRMADO', 'Recebido'),
+    ]
+
+    presente = models.ForeignKey(CasouCaseiPresente, on_delete=models.CASCADE, related_name='contribuicoes', verbose_name="Presente")
+    contributor_name = models.CharField(max_length=150, verbose_name="Nome do Convidado")
+    message = models.TextField(max_length=300, blank=True, null=True, verbose_name="Recado Opcional")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDENTE', verbose_name="Status")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ContribuicaoPresenteManager()
+
+    def __str__(self):
+        return f"{self.contributor_name} - {self.presente.name} ({self.get_status_display()})"
