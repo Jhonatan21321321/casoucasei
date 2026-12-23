@@ -8,6 +8,12 @@ import csv
 def casal_login_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     
+    # Se o usuário está logado via Django (Google/Allauth), verificar se o e-mail bate com couple_email do evento
+    if request.user.is_authenticated and request.user.email:
+        if evento.couple_email and request.user.email.lower() == evento.couple_email.lower():
+            request.session[f'evento_painel_{evento.id}'] = True
+            return redirect('casal_dashboard_view', slug=slug)
+
     if request.method == 'POST':
         pin = request.POST.get('pin', '')
         if evento.check_password(pin):
@@ -27,7 +33,14 @@ def casal_logout_view(request, slug):
 def casal_dashboard_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     
-    if not request.session.get(f'evento_painel_{evento.id}'):
+    # Verificar se tem sessão ou se é o usuário Google vinculado
+    authorized = request.session.get(f'evento_painel_{evento.id}')
+    if not authorized and request.user.is_authenticated and request.user.email:
+        if evento.couple_email and request.user.email.lower() == evento.couple_email.lower():
+            authorized = True
+            request.session[f'evento_painel_{evento.id}'] = True
+
+    if not authorized:
         return redirect('casal_login_view', slug=slug)
         
     convidados = Convidado.objects.for_evento(evento)
