@@ -13,6 +13,9 @@ def casal_login_view(request, slug):
         if evento.couple_email and request.user.email.lower() == evento.couple_email.lower():
             request.session[f'evento_painel_{evento.id}'] = True
             return redirect('casal_dashboard_view', slug=slug)
+        elif request.method == 'GET' and not request.session.get(f'evento_painel_{evento.id}'):
+            # Usuário logado mas sem vínculo a este evento específico
+            messages.warning(request, f'A conta Google ({request.user.email}) não está vinculada a este casamento. Entre com a conta correta ou utilize a senha do painel.')
 
     if request.method == 'POST':
         pin = request.POST.get('pin', '')
@@ -41,6 +44,7 @@ def casal_dashboard_view(request, slug):
             request.session[f'evento_painel_{evento.id}'] = True
 
     if not authorized:
+        messages.error(request, 'Acesso não autorizado. Por favor, faça login com a conta Google correta ou utilize a senha do evento.')
         return redirect('casal_login_view', slug=slug)
         
     convidados = Convidado.objects.for_evento(evento)
