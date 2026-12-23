@@ -111,11 +111,15 @@ SESSION_COOKIE_SECURE = not DEBUG
 csrf_trusted_env = os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', 'http://localhost:2020,https://casoucasei.casadigitaltech.com.br')
 CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_trusted_env.split(',') if origin.strip()]
 
+# Email backend (console para evitar ConnectionRefusedError)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
 # Allauth / Google Social Login Settings
 ACCOUNT_LOGIN_METHODS = {'email'}
 ACCOUNT_SIGNUP_FIELDS = ['email*']
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
 ACCOUNT_ALLOW_REGISTRATION = False
+ACCOUNT_LOGIN_BY_CODE_ENABLED = False
 SOCIALACCOUNT_ADAPTER = 'eventos.adapters.CasouCaseiSocialAccountAdapter'
 
 google_client_id = os.environ.get('GOOGLE_CLIENT_ID', '')
