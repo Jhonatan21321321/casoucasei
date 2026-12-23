@@ -14,6 +14,7 @@ def serve_media(request, path):
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('healthz', healthz, name='healthz'),
+    path('accounts/', include('allauth.urls')),
     path('', homepage_view, name='homepage'),
     path('', include('convidados.urls')),
     path('', include('eventos.urls')),

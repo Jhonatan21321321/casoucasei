@@ -16,7 +16,6 @@ class EventoAdminForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Se já existe instância, não exibimos o hash, mas deixamos claro que há senha configurada se couple_pin estiver preenchido
         if self.instance and self.instance.pk and self.instance.couple_pin:
             self.fields['senha_painel'].help_text = "Senha configurada (preencha apenas se desejar alterá-la)."
 
@@ -44,11 +43,11 @@ class CasouCaseiPresenteInline(admin.TabularInline):
 @admin.register(Evento)
 class EventoAdmin(admin.ModelAdmin):
     form = EventoAdminForm
-    list_display = ('title', 'slug', 'couple_names', 'date', 'time')
+    list_display = ('title', 'slug', 'couple_names', 'couple_email', 'date', 'time')
     prepopulated_fields = {'slug': ('title',)}
     inlines = [CasouCaseiFotoGaleriaInline, CasouCaseiMensagemInline, CasouCaseiPresenteInline]
-    search_fields = ('title', 'couple_names', 'slug')
-    fields = ('title', 'slug', 'couple_names', 'senha_painel', 'pix_key', 'pix_key_type', 'date', 'time', 'location_name', 'location_address', 'google_maps_url', 'story', 'cover_image')
+    search_fields = ('title', 'couple_names', 'slug', 'couple_email')
+    fields = ('title', 'slug', 'couple_names', 'couple_email', 'senha_painel', 'pix_key', 'pix_key_type', 'date', 'time', 'location_name', 'location_address', 'google_maps_url', 'story', 'cover_image')
 
 @admin.register(CasouCaseiMensagem)
 class CasouCaseiMensagemAdmin(admin.ModelAdmin):
