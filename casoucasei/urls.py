@@ -3,6 +3,7 @@ from django.urls import path, include, re_path
 from django.http import HttpResponse
 from django.conf import settings
 from django.views.static import serve
+from casoucasei.views import homepage_view
 
 def healthz(request):
     return HttpResponse("OK", status=200)
@@ -13,6 +14,7 @@ def serve_media(request, path):
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('healthz', healthz, name='healthz'),
+    path('', homepage_view, name='homepage'),
     path('', include('convidados.urls')),
     path('', include('eventos.urls')),
 ]

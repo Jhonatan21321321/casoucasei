@@ -26,6 +26,12 @@ class CasouCaseiMensagemAdmin(admin.ModelAdmin):
     list_display = ('author_name', 'evento', 'status', 'created_at')
     list_filter = ('status', 'evento')
     search_fields = ('author_name', 'message')
+    actions = ['aprovar_mensagens']
+
+    @admin.action(description="Aprovar mensagens selecionadas")
+    def aprovar_mensagens(self, request, queryset):
+        updated = queryset.update(status='APROVADO')
+        self.message_user(request, f"{updated} mensagem(ns) aprovada(s) com sucesso.")
 
 @admin.register(CasouCaseiPresente)
 class CasouCaseiPresenteAdmin(admin.ModelAdmin):
