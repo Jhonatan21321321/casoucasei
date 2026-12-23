@@ -28,6 +28,7 @@ class CasalMensagemTestCase(TestCase):
     def test_enviar_mensagem_publica(self):
         """Garante que o convidado pode enviar mensagem e ela fica pendente."""
         response = self.client.post(f'/{self.evento.slug}/', {
+            'form_type': 'mensagem',
             'author_name': 'Novo Convidado',
             'message': 'Desejo muito amor!'
         })
@@ -40,6 +41,7 @@ class CasalMensagemTestCase(TestCase):
     def test_honeypot_spam(self):
         """Garante que o honeypot anti-spam descarta a mensagem silenciosamente."""
         response = self.client.post(f'/{self.evento.slug}/', {
+            'form_type': 'mensagem',
             'author_name': 'Spammer',
             'message': 'Spam content',
             'website': 'http://spam.com'
@@ -62,7 +64,6 @@ class CasalMensagemTestCase(TestCase):
         session[f'evento_painel_{self.evento.id}'] = True
         session.save()
 
-        # Aprovar pendente
         response = self.client.post(f'/{self.evento.slug}/painel/mensagens/{self.mensagem_pendente.id}/acao/', {
             'acao': 'aprovar'
         })

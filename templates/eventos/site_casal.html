@@ -83,6 +83,39 @@
             </section>
         {% endif %}
 
+        <!-- Lista de Presentes com Pix -->
+        {% if presentes %}
+            <section class="space-y-6">
+                <div class="text-center">
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900 mb-2">Lista de Presentes</h2>
+                    <p class="text-slate-600 text-sm">Escolha um presente para contribuir via Pix com os noivos.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {% for p in presentes %}
+                        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col justify-between">
+                            <div>
+                                {% if p.image %}
+                                    <div class="aspect-video bg-slate-100 overflow-hidden">
+                                        <img src="{{ p.image.url }}" alt="{{ p.name }}" class="w-full h-full object-cover">
+                                    </div>
+                                {% endif %}
+                                <div class="p-6 space-y-2">
+                                    <h3 class="font-serif font-bold text-slate-900 text-lg">{{ p.name }}</h3>
+                                    <p class="text-rose-600 font-bold text-xl">R$ {{ p.price }}</p>
+                                </div>
+                            </div>
+                            <div class="p-6 pt-0">
+                                <button onclick="openPixModal('{{ p.name }}', '{{ p.price }}', '{{ p.pix_key_override|default:evento.pix_key }}', '{{ p.id }}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-xl transition duration-200 text-sm shadow-sm text-center">
+                                    🎁 Presentear via Pix
+                                </button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
         <!-- Galeria de Fotos -->
         {% if galeria %}
             <section class="space-y-6">
@@ -112,7 +145,7 @@
             <!-- Formulário -->
             <form method="POST" class="space-y-4 bg-slate-50 p-6 rounded-xl border border-slate-100">
                 {% csrf_token %}
-                <!-- Honeypot anti-spam -->
+                <input type="hidden" name="form_type" value="mensagem">
                 <div style="display:none;"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
 
                 <div>
@@ -157,9 +190,81 @@
 
     </main>
 
+    <!-- Modal Pix -->
+    <div id="pixModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-6 text-left">
+            <div class="flex justify-between items-center">
+                <h3 id="modalTitle" class="font-serif font-bold text-lg text-slate-900">Presentear com Pix</h3>
+                <button onclick="closePixModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">×</button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center space-y-2">
+                    <p class="text-xs text-slate-500 uppercase font-semibold">Valor do Presente</p>
+                    <p id="modalPrice" class="text-2xl font-bold text-emerald-600"></p>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase">Chave Pix para Pagamento</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="modalPixKey" readonly class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-slate-100 text-slate-700 font-mono">
+                        <button onclick="copyPixKey()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium py-2 px-4 rounded-lg transition duration-200">Copiar</button>
+                    </div>
+                    <p id="copyFeedback" class="text-xs text-emerald-600 font-medium hidden">Chave copiada com sucesso!</p>
+                </div>
+
+                <form method="POST" class="space-y-4 pt-2 border-t border-slate-100">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="presente">
+                    <input type="hidden" name="presente_id" id="modalPresenteId">
+
+                    <div>
+                        <label for="contributor_name" class="block text-sm font-medium text-slate-700 mb-1">Seu Nome</label>
+                        <input type="text" name="contributor_name" id="contributor_name" required maxlength="150" placeholder="Ex: Carlos Souza" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm">
+                    </div>
+                    <div>
+                        <label for="gift_message" class="block text-sm font-medium text-slate-700 mb-1">Recado Opcional para os Noivos</label>
+                        <textarea name="message" id="gift_message" rows="2" maxlength="300" placeholder="Escreva um recado..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-lg transition duration-200 text-sm shadow-sm text-center">
+                        Já paguei! Informar aos Noivos
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-100 py-8 text-center text-xs text-slate-400 mt-20">
         CasouCasei &copy; 2026 - Todos os direitos reservados
     </footer>
+
+    <script>
+        function openPixModal(name, price, pixKey, presenteId) {
+            document.getElementById('modalTitle').innerText = 'Presente: ' + name;
+            document.getElementById('modalPrice').innerText = 'R$ ' + price;
+            document.getElementById('modalPixKey').value = pixKey ? pixKey : 'Nenhuma chave Pix cadastrada.';
+            document.getElementById('modalPresenteId').value = presenteId;
+            document.getElementById('pixModal').classList.remove('hidden');
+            document.getElementById('pixModal').classList.add('flex');
+        }
+
+        function closePixModal() {
+            document.getElementById('pixModal').classList.remove('flex');
+            document.getElementById('pixModal').classList.add('hidden');
+            document.getElementById('copyFeedback').classList.add('hidden');
+        }
+
+        function copyPixKey() {
+            const copyText = document.getElementById('modalPixKey');
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+            const feedback = document.getElementById('copyFeedback');
+            feedback.classList.remove('hidden');
+            setTimeout(() => feedback.classList.add('hidden'), 3000);
+        }
+    </script>
 </body>
 </html>
