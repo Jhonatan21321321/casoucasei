@@ -46,8 +46,8 @@ class EventoAdmin(admin.ModelAdmin):
     list_display = ('title', 'slug', 'couple_names', 'couple_email', 'date', 'time')
     prepopulated_fields = {'slug': ('title',)}
     inlines = [CasouCaseiFotoGaleriaInline, CasouCaseiMensagemInline, CasouCaseiPresenteInline]
-    search_fields = ('title', 'couple_names', 'slug', 'couple_email')
-    fields = ('title', 'slug', 'couple_names', 'couple_email', 'senha_painel', 'pix_key', 'pix_key_type', 'date', 'time', 'location_name', 'location_address', 'google_maps_url', 'story', 'cover_image')
+    search_fields = ('title', 'couple_names', 'slug', 'couple_email', 'couple_emails')
+    fields = ('title', 'slug', 'couple_names', 'couple_email', 'couple_emails', 'senha_painel', 'pix_key', 'pix_key_type', 'date', 'time', 'location_name', 'location_address', 'google_maps_url', 'story', 'cover_image')
 
 @admin.register(CasouCaseiMensagem)
 class CasouCaseiMensagemAdmin(admin.ModelAdmin):

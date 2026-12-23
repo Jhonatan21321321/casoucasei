@@ -115,6 +115,8 @@ CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_trusted_env.split(',')
 ACCOUNT_LOGIN_METHODS = {'email'}
 ACCOUNT_SIGNUP_FIELDS = ['email*']
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
+ACCOUNT_ALLOW_REGISTRATION = False
+SOCIALACCOUNT_ADAPTER = 'eventos.adapters.CasouCaseiSocialAccountAdapter'
 
 google_client_id = os.environ.get('GOOGLE_CLIENT_ID', '')
 google_client_secret = os.environ.get('GOOGLE_CLIENT_SECRET', '')
