@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CasouCasei - Site de Casamento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+    <!-- Header / Hero -->
+    <header class="relative bg-slate-900 text-white overflow-hidden">
+        {% if evento and evento.cover_image %}
+            <div class="absolute inset-0 z-0 opacity-40 bg-cover bg-center" style="background-image: url('{{ evento.cover_image.url }}');"></div>
+        {% endif %}
+        <div class="relative z-10 max-w-4xl mx-auto px-4 py-20 sm:py-28 text-center flex flex-col items-center">
+            <span class="text-rose-400 font-semibold text-sm tracking-widest uppercase mb-2">Estamos nos casando</span>
+            <h1 class="text-4xl sm:text-6xl font-serif font-bold mb-4">{{ evento.couple_names|default:"Noivos" }}</h1>
+            <p class="text-lg sm:text-xl text-slate-200 font-light mb-8">{{ evento.title|default:"Nosso Casamento" }}</p>
+            <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                <a href="{{ evento.get_absolute_url }}" class="bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 px-8 rounded-full shadow-lg transition duration-200">
+                    Explorar Site
+                </a>
+                <a href="{{ evento.painel_url }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 px-8 rounded-full shadow-lg transition duration-200 ml-4">
+                    Entrar no Painel
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-12 space-y-8">
+        
+        <!-- Seção Visão Rápida -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10">
+            <h2 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900 mb-4">O que esperar?</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center">
+                    <div class="text-rose-600 text-3xl mb-2">💍</div>
+                    <h3 class="font-semibold text-slate-900">RSVP de Presença</h3>
+                    <p class="text-slate-500 text-sm">Confirme ou recuse sua presença facilmente.</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center">
+                    <div class="text-emerald-600 text-3xl mb-2">💬</div>
+                    <h3 class="font-semibold text-slate-900">Mural de Mensagens</h3>
+                    <p class="text-slate-500 text-sm">Deixe recados para os noivos.</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center">
+                    <div class="text-emerald-600 text-3xl mb-2">💎</div>
+                    <h3 class="font-semibold text-slate-900">Lista de Presentes</h3>
+                    <p class="text-slate-500 text-sm">Contribua via Pix ou escolha um presente.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rodapé -->
+        <footer class="bg-white border-t border-slate-100 py-8 text-center text-xs text-slate-400">
+            CasouCasei &copy; 2026 - Todos os direitos reservados
+        </footer>
+    </main>
+</body>
+</html>
