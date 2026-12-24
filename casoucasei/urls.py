@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.conf import settings
 from django.views.static import serve
 from casoucasei.views import homepage_view
+from eventos.painel_views import nao_vinculado_geral_view, accounts_login_redirect_view, accounts_signup_redirect_view
 
 def healthz(request):
     return HttpResponse("OK", status=200)
@@ -14,7 +15,10 @@ def serve_media(request, path):
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('healthz', healthz, name='healthz'),
+    path('accounts/login/', accounts_login_redirect_view, name='account_login'),
+    path('accounts/signup/', accounts_signup_redirect_view, name='account_signup'),
     path('accounts/', include('allauth.urls')),
+    path('painel/nao-vinculado/', nao_vinculado_geral_view, name='nao_vinculado_geral'),
     path('', homepage_view, name='homepage'),
     path('', include('convidados.urls')),
     path('', include('eventos.urls')),
