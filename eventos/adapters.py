@@ -1,14 +1,12 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import resolve_url
 from eventos.models import Evento
 
 class CasouCaseiSocialAccountAdapter(DefaultSocialAccountAdapter):
     def pre_social_login(self, request, sociallogin):
-        # Auto-signup habilitado, permitindo criar a conta e logar automaticamente
+        # Non-interferir no fluxo de login - permitir auto-signup
         pass
-
-    def is_auto_signup_allowed(self, request, sociallogin):
-        return True
 
     def get_login_redirect_url(self, request):
         if request and request.user.is_authenticated and request.user.email:

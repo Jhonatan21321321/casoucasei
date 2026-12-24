@@ -121,6 +121,13 @@ ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
 ACCOUNT_ALLOW_REGISTRATION = False
 ACCOUNT_LOGIN_BY_CODE_ENABLED = False
 
+# Desabilitar mensagens automáticas do allauth
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*']
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
+ACCOUNT_ALLOW_REGISTRATION = False
+ACCOUNT_LOGIN_BY_CODE_ENABLED = False
+
 SOCIALACCOUNT_LOGIN_ON_GET = True
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_ADAPTER = 'eventos.adapters.CasouCaseiSocialAccountAdapter'
@@ -149,7 +156,7 @@ LOGIN_URL = '/accounts/google/login/'
 LOGIN_REDIRECT_URL = '/'
 ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 
-# Logging configuration for production/debugging (incluindo csrf e request para rastrear 403)
+# Logging configuration for production/debugging
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -161,7 +168,7 @@ LOGGING = {
     },
     'handlers': {
         'console': {
-            'level': 'DEBUG' if DEBUG else 'INFO',
+            'level': 'ERROR',
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
         },
@@ -172,9 +179,9 @@ LOGGING = {
             'level': 'ERROR',
             'propagate': True,
         },
-        'django.security.csrf': {
+        'django.security': {
             'handlers': ['console'],
-            'level': 'WARNING',
+            'level': 'ERROR',
             'propagate': True,
         },
         'allauth': {

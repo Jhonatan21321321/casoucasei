@@ -34,14 +34,10 @@ def nao_vinculado_geral_view(request):
     return render(request, 'eventos/nao_vinculado.html', {'email': email})
 
 def accounts_login_redirect_view(request):
-    # Redirecionar /accounts/login/ genérico para a raiz ou primeira página de login de evento
-    evento = Evento.objects.first()
-    if evento:
-        return redirect('casal_login_view', slug=evento.slug)
-    return redirect('homepage')
+    return redirect('google_login')
 
 def accounts_signup_redirect_view(request):
-    return redirect('homepage')
+    return redirect('google_login')
 
 def casal_logout_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
