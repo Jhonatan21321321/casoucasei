@@ -145,10 +145,11 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+LOGIN_URL = '/accounts/google/login/'
 LOGIN_REDIRECT_URL = '/'
 ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 
-# Logging configuration for production/debugging
+# Logging configuration for production/debugging (incluindo csrf e request para rastrear 403)
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -160,7 +161,7 @@ LOGGING = {
     },
     'handlers': {
         'console': {
-            'level': 'ERROR',
+            'level': 'DEBUG' if DEBUG else 'INFO',
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
         },
@@ -171,9 +172,9 @@ LOGGING = {
             'level': 'ERROR',
             'propagate': True,
         },
-        'django.security': {
+        'django.security.csrf': {
             'handlers': ['console'],
-            'level': 'ERROR',
+            'level': 'WARNING',
             'propagate': True,
         },
         'allauth': {
