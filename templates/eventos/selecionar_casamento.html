@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selecionar Casamento - CasouCasei</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-center items-center px-4">
+    <div class="bg-white shadow-lg rounded-2xl p-8 max-w-md w-full border border-slate-100 text-center space-y-6">
+        <div>
+            <h1 class="text-2xl font-serif font-bold text-slate-900 mb-1">Selecione o Casamento</h1>
+            <p class="text-xs text-slate-500">Sua conta (<strong class="text-slate-700">{{ email }}</strong>) está vinculada a múltiplos eventos.</p>
+        </div>
+
+        <div class="space-y-3 text-left">
+            {% for ev in eventos %}
+                <a href="{% url 'casal_dashboard_view' ev.slug %}" class="block bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 p-4 rounded-xl transition duration-200 group">
+                    <h3 class="font-serif font-bold text-slate-900 group-hover:text-rose-600">{{ ev.couple_names }}</h3>
+                    <p class="text-xs text-slate-500 mt-1">{{ ev.title }} • {{ ev.date|date:"d/m/Y" }}</p>
+                </a>
+            {% endfor %}
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs">
+            <a href="{% url 'criar_casamento' %}" class="text-rose-600 hover:text-rose-700 font-medium">+ Criar novo casamento</a>
+            <a href="{% url 'universal_logout' %}" class="text-slate-500 hover:text-slate-700 underline">Sair</a>
+        </div>
+    </div>
+</body>
+</html>

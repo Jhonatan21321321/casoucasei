@@ -14,10 +14,31 @@
             <span class="text-2xl">💍</span>
             <span class="font-serif font-bold text-xl text-slate-900 tracking-tight">CasouCasei</span>
         </div>
-        <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-3">
             <a href="#recursos" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hidden sm:inline">Recursos</a>
             <a href="#planos" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hidden sm:inline">Planos</a>
-            <a href="/admin/" class="text-xs sm:text-sm font-medium text-rose-600 hover:text-rose-700 bg-rose-50 px-4 py-2 rounded-xl transition duration-200">Entrar / Criar Site</a>
+            
+            {% if request.user.is_authenticated %}
+                {% if single_evento %}
+                    <a href="{% url 'casal_dashboard_view' single_evento.slug %}" class="text-xs sm:text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl transition duration-200">Ir para meu painel</a>
+                {% elif user_eventos %}
+                    <a href="{% url 'selecionar_casamento' %}" class="text-xs sm:text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl transition duration-200">Meus painéis</a>
+                {% else %}
+                    <a href="{% url 'criar_casamento' %}" class="text-xs sm:text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl transition duration-200">Criar meu casamento</a>
+                {% endif %}
+                <a href="{% url 'universal_logout' %}" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-2">Sair</a>
+            {% else %}
+                <a href="{% url 'google_login' %}" class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 px-4 py-2 rounded-xl transition duration-200 shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.17 21.36 7.21 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.2C.44 8.12 0 9.87 0 11.7s.44 3.58 1.2 5.12l4.08-3.15z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.21 0 3.17 2.64 1.2 6.58l4.08 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                    </svg>
+                    Entrar com o Google
+                </a>
+                <a href="{% url 'criar_casamento' %}" class="text-xs sm:text-sm font-medium text-rose-600 hover:text-rose-700 bg-rose-50 px-4 py-2 rounded-xl transition duration-200 hidden sm:inline">Criar meu casamento</a>
+            {% endif %}
         </div>
     </nav>
 
@@ -28,12 +49,24 @@
             <h1 class="text-4xl sm:text-6xl font-serif font-bold leading-tight">O site dos seus sonhos, criado em minutos.</h1>
             <p class="text-lg sm:text-xl text-slate-300 font-light max-w-2xl mx-auto">Gerencie a lista de convidados, RSVP inteligente, mural de recados e lista de presentes com recebimento direto via Pix.</p>
             <div class="pt-4 flex flex-col sm:flex-row justify-center items-center gap-4">
-                <a href="/admin/" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 px-8 rounded-xl shadow-lg transition duration-200 text-base text-center">
-                    Criar Meu Site Grátis
-                </a>
-                <a href="#recursos" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium py-3.5 px-8 rounded-xl transition duration-200 text-base text-center">
-                    Conhecer Recursos
-                </a>
+                {% if request.user.is_authenticated and single_evento %}
+                    <a href="{% url 'casal_dashboard_view' single_evento.slug %}" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 px-8 rounded-xl shadow-lg transition duration-200 text-base text-center">
+                        Ir para meu painel
+                    </a>
+                {% else %}
+                    <a href="{% url 'google_login' %}" class="w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-800 font-medium py-3.5 px-8 rounded-xl shadow-lg transition duration-200 text-base text-center flex items-center justify-center gap-3">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.17 21.36 7.21 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.2C.44 8.12 0 9.87 0 11.7s.44 3.58 1.2 5.12l4.08-3.15z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.21 0 3.17 2.64 1.2 6.58l4.08 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                        </svg>
+                        Entrar com o Google
+                    </a>
+                    <a href="{% url 'criar_casamento' %}" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 px-8 rounded-xl shadow-lg transition duration-200 text-base text-center">
+                        Criar meu casamento
+                    </a>
+                {% endif %}
             </div>
         </div>
     </header>
@@ -91,7 +124,7 @@
                             <li>✓ Lista de presentes Pix</li>
                         </ul>
                     </div>
-                    <a href="/admin/" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 rounded-xl transition duration-200 text-sm text-center">
+                    <a href="{% url 'criar_casamento' %}" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 rounded-xl transition duration-200 text-sm text-center">
                         Criar Conta Grátis
                     </a>
                 </div>
@@ -110,7 +143,7 @@
                             <li>✓ Suporte prioritário via WhatsApp</li>
                         </ul>
                     </div>
-                    <a href="/admin/" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 rounded-xl transition duration-200 text-sm text-center shadow-md">
+                    <a href="{% url 'criar_casamento' %}" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 rounded-xl transition duration-200 text-sm text-center shadow-md">
                         Assinar Premium
                     </a>
                 </div>
@@ -122,8 +155,8 @@
             <h2 class="text-3xl sm:text-4xl font-serif font-bold">Pronto para criar o site do seu casamento?</h2>
             <p class="text-rose-100 text-base max-w-xl mx-auto">Junte-se a centenas de casais que já celebraram o amor com a nossa plataforma.</p>
             <div class="pt-2">
-                <a href="/admin/" class="bg-white hover:bg-slate-100 text-rose-600 font-bold py-4 px-10 rounded-xl shadow-lg transition duration-200 text-base inline-block">
-                    Criar Meu Site Agora
+                <a href="{% url 'criar_casamento' %}" class="bg-white hover:bg-slate-100 text-rose-600 font-bold py-4 px-10 rounded-xl shadow-lg transition duration-200 text-base inline-block">
+                    Criar meu casamento
                 </a>
             </div>
         </section>
@@ -139,7 +172,11 @@
             </div>
             <p>CasouCasei &copy; 2026 - Todos os direitos reservados</p>
             <div class="flex space-x-4">
-                <a href="/admin/" class="hover:text-slate-600">Painel / Login</a>
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'universal_logout' %}" class="hover:text-slate-600">Sair</a>
+                {% else %}
+                    <a href="{% url 'google_login' %}" class="hover:text-slate-600">Entrar com Google</a>
+                {% endif %}
             </div>
         </div>
     </footer>
