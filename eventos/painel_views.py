@@ -8,12 +8,10 @@ import csv
 def casal_login_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     
-    # Verificar se o usuário veio de um login Google com e-mail não autorizado
     unauthorized_email = request.session.pop('unauthorized_google_email', None)
     if unauthorized_email:
-        messages.error(request, f'O e-mail ({unauthorized_email}) não está vinculado a um casamento cadastrado.')
+        return render(request, 'eventos/nao_vinculado.html', {'email': unauthorized_email, 'evento': evento})
 
-    # Se o usuário está logado via Django (Google/Allauth), verificar se o e-mail bate com couple_email ou couple_emails do evento
     if request.user.is_authenticated and request.user.email:
         if evento.is_email_authorized(request.user.email):
             request.session[f'evento_painel_{evento.id}'] = True
@@ -31,6 +29,20 @@ def casal_login_view(request, slug):
             
     return render(request, 'eventos/painel_login.html', {'evento': evento})
 
+def nao_vinculado_geral_view(request):
+    email = request.session.pop('unauthorized_google_email', request.GET.get('email', ''))
+    return render(request, 'eventos/nao_vinculado.html', {'email': email})
+
+def accounts_login_redirect_view(request):
+    # Redirecionar /accounts/login/ genérico para a raiz ou primeira página de login de evento
+    evento = Evento.objects.first()
+    if evento:
+        return redirect('casal_login_view', slug=evento.slug)
+    return redirect('homepage')
+
+def accounts_signup_redirect_view(request):
+    return redirect('homepage')
+
 def casal_logout_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     request.session.pop(f'evento_painel_{evento.id}', None)
@@ -40,7 +52,6 @@ def casal_logout_view(request, slug):
 def casal_dashboard_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     
-    # Verificar se tem sessão ou se é o usuário Google vinculado
     authorized = request.session.get(f'evento_painel_{evento.id}')
     if not authorized and request.user.is_authenticated and request.user.email:
         if evento.is_email_authorized(request.user.email):
@@ -64,7 +75,6 @@ def casal_dashboard_view(request, slug):
         messages.success(request, 'Chave Pix atualizada com sucesso!')
         return redirect('casal_dashboard_view', slug=slug)
 
-    # Filtro de status de convidados
     status_filter = request.GET.get('status', '')
     if status_filter in ['PENDENTE', 'CONFIRMADO', 'RECUSADO']:
         convidados = convidados.filter(status=status_filter)

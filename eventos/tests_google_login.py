@@ -50,7 +50,6 @@ class GoogleOAuthAdapterTestCase(TestCase):
         """Testa o adapter pre_social_login permitindo e-mails autorizados e bloqueando não autorizados."""
         adapter = CasouCaseiSocialAccountAdapter()
         
-        # Mock sociallogin object
         class EmailObj:
             def __init__(self, email):
                 self.email = email
@@ -62,9 +61,8 @@ class GoogleOAuthAdapterTestCase(TestCase):
         request = rf.get('/')
         request.session = {}
 
-        # E-mail autorizado (segundo e-mail da lista couple_emails)
+        # E-mail autorizado
         social_login_valid = SocialLoginMock("noivos.ana@gmail.com")
-        # Não deve levantar exceção
         adapter.pre_social_login(request, social_login_valid)
 
         # E-mail não autorizado

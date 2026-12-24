@@ -23,9 +23,9 @@
             </div>
         {% endif %}
 
-        <!-- Botão Google Login -->
+        <!-- Botão Google Login com prevenção de cliques múltiplos -->
         <div>
-            <a href="{% url 'google_login' %}" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-700 font-medium py-2.5 px-4 rounded-xl border border-slate-300 transition duration-200 text-sm shadow-sm">
+            <a href="{% url 'google_login' %}" id="googleLoginBtn" onclick="handleGoogleLogin(event)" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-700 font-medium py-2.5 px-4 rounded-xl border border-slate-300 transition duration-200 text-sm shadow-sm">
                 <svg class="w-5 h-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
                     <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.17 21.36 7.21 24 12 24z"/>
@@ -56,5 +56,20 @@
             <a href="{% url 'evento_publico_view' evento.slug %}" class="text-xs text-slate-500 hover:text-slate-800 underline">← Voltar para o site do casamento</a>
         </div>
     </div>
+
+    <script>
+        let googleClicked = false;
+        function handleGoogleLogin(event) {
+            if (googleClicked) {
+                event.preventDefault();
+                return false;
+            }
+            googleClicked = true;
+            const btn = document.getElementById('googleLoginBtn');
+            btn.style.opacity = '0.6';
+            btn.style.pointerEvents = 'none';
+            btn.innerText = 'Redirecionando para o Google...';
+        }
+    </script>
 </body>
 </html>

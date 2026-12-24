@@ -5,7 +5,6 @@ from eventos.models import Evento
 
 class CasouCaseiSocialAccountAdapter(DefaultSocialAccountAdapter):
     def pre_social_login(self, request, sociallogin):
-        # Verificar se o e-mail retornado pelo Google está autorizado em algum Evento
         email = sociallogin.email_addresses[0].email if sociallogin.email_addresses else None
         if not email:
             raise PermissionDenied("Nenhum e-mail fornecido pela conta Google.")
@@ -26,4 +25,4 @@ class CasouCaseiSocialAccountAdapter(DefaultSocialAccountAdapter):
             for ev in Evento.objects.all():
                 if ev.is_email_authorized(request.user.email):
                     return resolve_url('casal_dashboard_view', slug=ev.slug)
-        return super().get_login_redirect_url(request)
+        return resolve_url('nao_vinculado_geral')
