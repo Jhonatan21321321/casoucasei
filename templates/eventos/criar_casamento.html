@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Meu Casamento - CasouCasei</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-center items-center px-4">
+    <div class="bg-white shadow-lg rounded-2xl p-8 max-w-md w-full border border-slate-100 text-center space-y-6">
+        <div>
+            <h1 class="text-2xl font-serif font-bold text-slate-900 mb-1">Criar Meu Casamento</h1>
+            <p class="text-xs text-slate-500">Logado como <strong class="text-slate-700">{{ email }}</strong></p>
+        </div>
+
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-lg text-sm bg-rose-50 text-rose-700 border border-rose-200">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-4 text-left">
+            {% csrf_token %>
+            <div>
+                <label for="couple_names" class="block text-sm font-medium text-slate-700 mb-1">Nome dos Noivos</label>
+                <input type="text" name="couple_names" id="couple_names" required placeholder="Ex: Ana & Bruno" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm">
+            </div>
+            <div>
+                <label for="title" class="block text-sm font-medium text-slate-700 mb-1">Título do Evento (Opcional)</label>
+                <input type="text" name="title" id="title" placeholder="Ex: Casamento Ana & Bruno" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm">
+            </div>
+            <div>
+                <label for="slug" class="block text-sm font-medium text-slate-700 mb-1">Link do Site (Slug na URL)</label>
+                <input type="text" name="slug" id="slug" required placeholder="Ex: ana-e-bruno" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm">
+                <p class="text-xs text-slate-400 mt-1">Seu site ficará em: casoucasei.com.br/seu-link</p>
+            </div>
+            <div>
+                <label for="date" class="block text-sm font-medium text-slate-700 mb-1">Data do Casamento</label>
+                <input type="date" name="date" id="date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm">
+            </div>
+
+            <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 px-4 rounded-lg transition duration-200 text-sm shadow-sm text-center">
+                Criar Meu Casamento Agora
+            </button>
+        </form>
+
+        <div class="text-center pt-2">
+            <a href="{% url 'homepage' %}" class="text-xs text-slate-500 hover:text-slate-800 underline">← Voltar para a página inicial</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -46,8 +46,8 @@ class GoogleOAuthAdapterTestCase(TestCase):
         response = self.client.get(f'/{self.evento_b.slug}/painel/')
         self.assertRedirects(response, f'/{self.evento_b.slug}/painel/login/')
 
-    def test_social_account_adapter_authorization(self):
-        """Testa o adapter pre_social_login permitindo e-mails autorizados e bloqueando não autorizados."""
+    def test_social_account_adapter_redirect_self_service(self):
+        """Testa que o adapter permite o login e redireciona para criar casamento caso o e-mail não tenha evento."""
         adapter = CasouCaseiSocialAccountAdapter()
         
         class EmailObj:
@@ -59,15 +59,8 @@ class GoogleOAuthAdapterTestCase(TestCase):
 
         rf = RequestFactory()
         request = rf.get('/')
-        request.session = {}
+        request.user = User(email="newuser@example.com")
 
-        # E-mail autorizado
-        social_login_valid = SocialLoginMock("noivos.ana@gmail.com")
-        adapter.pre_social_login(request, social_login_valid)
-
-        # E-mail não autorizado
-        social_login_invalid = SocialLoginMock("hacker@example.com")
-        with self.assertRaises(PermissionDenied):
-            adapter.pre_social_login(request, social_login_invalid)
-        
-        self.assertEqual(request.session.get('unauthorized_google_email'), "hacker@example.com")
+        # E-mail sem evento vai para /painel/criar/
+        redirect_url = adapter.get_login_redirect_url(request)
+        self.assertIn('/painel/criar/', redirect_url)
