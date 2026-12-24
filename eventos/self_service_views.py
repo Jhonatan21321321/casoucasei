@@ -49,7 +49,6 @@ def criar_casamento_view(request):
     return render(request, 'eventos/criar_casamento.html', {'email': email})
 
 def universal_logout_view(request):
-    # Limpar sessões de painel de todos os eventos e deslogar user do Django
     keys_to_delete = [k for k in request.session.keys() if k.startswith('evento_painel_')]
     for k in keys_to_delete:
         del request.session[k]
