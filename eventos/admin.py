@@ -72,3 +72,32 @@ class CasouCaseiContribuicaoPresenteAdmin(admin.ModelAdmin):
     list_display = ('contributor_name', 'presente', 'status', 'created_at')
     list_filter = ('status', 'presente__evento')
     search_fields = ('contributor_name', 'message')
+
+from django.contrib.auth.models import User
+from django.contrib.auth.admin import UserAdmin
+from allauth.socialaccount.models import SocialAccount
+from allauth.socialaccount.admin import SocialAccountAdmin
+
+try:
+    admin.site.unregister(User)
+except admin.sites.NotRegistered:
+    pass
+
+@admin.register(User)
+class CustomUserAdmin(UserAdmin):
+    list_display = ('email', 'first_name', 'last_name', 'is_staff')
+    search_fields = ('email', 'first_name', 'last_name')
+
+try:
+    admin.site.unregister(SocialAccount)
+except admin.sites.NotRegistered:
+    pass
+
+@admin.register(SocialAccount)
+class CustomSocialAccountAdmin(SocialAccountAdmin):
+    list_display = ('get_user_email', 'provider', 'uid', 'date_joined')
+    search_fields = ('user__email', 'provider', 'uid')
+
+    def get_user_email(self, obj):
+        return obj.user.email
+    get_user_email.short_description = 'E-mail do Usuário'
