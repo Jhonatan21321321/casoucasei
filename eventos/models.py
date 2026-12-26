@@ -27,6 +27,8 @@ class Evento(models.Model):
     google_maps_url = models.URLField(blank=True, null=True, verbose_name="Link do Google Maps")
     story = models.TextField(blank=True, null=True, verbose_name="Nossa História")
     cover_image = models.ImageField(upload_to='eventos/covers/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto de Capa")
+    style = models.CharField(max_length=50, blank=True, null=True, verbose_name="Estilo do Casamento")
+    colors = models.CharField(max_length=100, blank=True, null=True, verbose_name="Cores do Casamento")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def set_password(self, raw_password):

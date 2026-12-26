@@ -17,8 +17,9 @@ class CsrfTokenAndFormCheckTestCase(TestCase):
 
     def test_all_post_forms_render_csrf_token(self):
         """Verifica que todas as páginas com formulários POST renderizam o csrf_token no HTML."""
-        # 1. /painel/criar/ (com login)
-        self.client.force_login(self.user)
+        # 1. /painel/criar/ (com login de usuário sem evento)
+        user_sem = User.objects.create_user(username="sem", email="sem@example.com", password="password")
+        self.client.force_login(user_sem)
         res_criar = self.client.get('/painel/criar/')
         self.assertEqual(res_criar.status_code, 200)
         self.assertContains(res_criar, 'csrfmiddlewaretoken')
@@ -34,35 +35,40 @@ class CsrfTokenAndFormCheckTestCase(TestCase):
         self.assertEqual(res_site.status_code, 200)
         self.assertContains(res_site, 'csrfmiddlewaretoken')
 
-        # 4. Painel dashboard
+        # 4. Painel presentes
         self.client.force_login(self.user)
         self.client.session[f'evento_painel_{self.evento.id}'] = True
         self.client.session.save()
-        res_dash = self.client.get(f'/{self.evento.slug}/painel/presentes/')
-        self.assertEqual(res_dash.status_code, 200)
-        self.assertContains(res_dash, 'csrfmiddlewaretoken')
+        res_presentes = self.client.get(f'/{self.evento.slug}/painel/presentes/')
+        self.assertEqual(res_presentes.status_code, 200)
+        self.assertContains(res_presentes, 'csrfmiddlewaretoken')
 
     def test_criar_casamento_post_with_enforce_csrf(self):
         """Testa POST em /painel/criar/ com enforce_csrf_checks=True incluindo o token CSRF."""
-        self.client_csrf.force_login(self.user)
+        user_csrf = User.objects.create_user(username="usercsrf", email="csrf@example.com", password="password")
+        self.client_csrf.force_login(user_csrf)
         
-        # GET inicial para obter o cookie CSRF
-        get_resp = self.client_csrf.get('/painel/criar/')
+        get_resp = self_csrf_get = self.client_csrf.get('/painel/criar/')
         self.assertEqual(get_resp.status_code, 200)
         
         csrf_token = self.client_csrf.cookies['csrftoken'].value
 
+        self.client_csrf.post('/painel/criar/', {'csrfmiddlewaretoken': csrf_token, 'step': 1, 'action': 'next', 'partner1': 'Carla', 'partner2': 'Daniel'})
+        self.client_csrf.post('/painel/criar/', {'csrfmiddlewaretoken': csrf_token, 'step': 2, 'action': 'next', 'email_amor': ''})
+        self.client_csrf.post('/painel/criar/', {'csrfmiddlewaretoken': csrf_token, 'step': 3, 'action': 'next', 'date': '2026-11-20'})
+        self.client_csrf.post('/painel/criar/', {'csrfmiddlewaretoken': csrf_token, 'step': 4, 'action': 'next', 'style': 'Praia'})
+        self.client_csrf.post('/painel/criar/', {'csrfmiddlewaretoken': csrf_token, 'step': 5, 'action': 'next', 'colors': ['Azul']})
+
         post_resp = self.client_csrf.post('/painel/criar/', {
             'csrfmiddlewaretoken': csrf_token,
-            'couple_names': 'Carla & Daniel',
-            'slug': 'carla-e-daniel',
-            'date': '2026-11-20'
+            'step': 6,
+            'action': 'next',
+            'slug': 'carla-e-daniel'
         }, follow=False)
 
-        # Deve redirecionar para o painel com sucesso (302), sem 403 CSRF
         self.assertEqual(post_resp.status_code, 302)
         self.assertIn('/carla-e-daniel/painel/', post_resp['Location'])
         
         created = Evento.objects.filter(slug='carla-e-daniel').first()
         self.assertIsNotNone(created)
-        self.assertEqual(created.couple_email, 'ana@example.com')
+        self.assertEqual(created.couple_email, 'csrf@example.com')
