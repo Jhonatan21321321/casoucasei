@@ -8,6 +8,7 @@ from datetime import date
 
 @login_required
 def selecionar_casamento_view(request):
+    list(messages.get_messages(request))
     email = request.user.email
     eventos = [ev for ev in Evento.objects.all() if ev.is_email_authorized(email)]
     
@@ -20,6 +21,7 @@ def selecionar_casamento_view(request):
 
 @login_required
 def criar_casamento_view(request):
+    list(messages.get_messages(request))
     email = request.user.email
     
     if request.method == 'POST':
@@ -49,9 +51,9 @@ def criar_casamento_view(request):
     return render(request, 'eventos/criar_casamento.html', {'email': email})
 
 def universal_logout_view(request):
+    list(messages.get_messages(request))
     keys_to_delete = [k for k in request.session.keys() if k.startswith('evento_painel_')]
     for k in keys_to_delete:
         del request.session[k]
     logout(request)
-    messages.success(request, 'Você saiu da sua conta com sucesso.')
     return redirect('homepage')

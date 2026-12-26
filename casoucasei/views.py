@@ -7,6 +7,7 @@ from eventos.models import Evento
 from datetime import date
 
 def homepage_view(request):
+    list(messages.get_messages(request))
     user_eventos = []
     if request.user.is_authenticated and request.user.email:
         email = request.user.email
@@ -22,10 +23,9 @@ def homepage_view(request):
 
 @login_required
 def universal_logout_view(request):
-    # Limpar sessões de painel de todos os eventos
+    list(messages.get_messages(request))
     keys_to_delete = [k for k in request.session.keys() if k.startswith('evento_painel_')]
     for k in keys_to_delete:
         del request.session[k]
     logout(request)
-    messages.success(request, 'Você saiu da sua conta com sucesso.')
     return redirect('homepage')
