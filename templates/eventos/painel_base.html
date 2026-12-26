@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Painel do Casal - {{ evento.title }}{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+    <!-- Topo fixo -->
+    <header class="bg-white border-b border-slate-100 sticky top-0 z-40 px-4 py-3 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-3">
+            <button onclick="toggleSidebar()" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition duration-200 focus:outline-none" aria-label="Abrir menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <h1 class="font-serif font-bold text-base sm:text-lg text-slate-900">{% block page_title %}Início{% endblock %}</h1>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="shareSite()" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition duration-200">
+                <span>🔗</span> <span class="hidden sm:inline">Compartilhar</span>
+            </button>
+            <a href="{% url 'evento_publico_view' evento.slug %}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 px-3 py-2 rounded-xl transition duration-200 shadow-sm">
+                <span>🌐</span> <span class="hidden sm:inline">Ver seu site</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Overlay do Menu Lateral -->
+    <div id="sidebarOverlay" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden transition-opacity duration-300" onclick="toggleSidebar()"></div>
+
+    <!-- Menu Lateral (Drawer) -->
+    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-72 bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6">
+        <div class="space-y-6">
+            <div class="flex justify-between items-start border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="font-serif font-bold text-lg text-slate-900">{{ evento.couple_names }}</h2>
+                    <p class="text-xs text-rose-600 font-medium mt-0.5">
+                        {% if dias_restantes > 0 %}
+                            Faltam {{ dias_restantes }} dias para o grande dia! 🎉
+                        {% elif dias_restantes == 0 %}
+                            É hoje! Parabéns! 💍
+                        {% else %}
+                            Casamento realizado ❤️
+                        {% endif %}
+                    </p>
+                </div>
+                <button onclick="toggleSidebar()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">✕</button>
+            </div>
+
+            <nav class="space-y-1.5">
+                <a href="{% url 'casal_dashboard_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'inicio' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
+                    <span>🏠</span> Início
+                </a>
+                <a href="{% url 'casal_site_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'site' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
+                    <span>✏️</span> Site
+                </a>
+                <a href="{% url 'casal_presentes_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'presentes' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
+                    <span>🎁</span> Presentes
+                </a>
+                <a href="{% url 'casal_convidados_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'convidados' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
+                    <span>📋</span> Confirmação de presença
+                </a>
+            </nav>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+            <a href="{% url 'casal_logout_view' evento.slug %}" class="flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-rose-600 px-3 py-2 rounded-lg transition duration-200">
+                <span>🚪</span> Sair
+            </a>
+        </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-4xl mx-auto px-4 py-6 w-full flex-grow space-y-6">
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-xl text-sm {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="text-center py-6 text-xs text-slate-400 border-t border-slate-100 mt-12">
+        CasouCasei &copy; 2026
+    </footer>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function shareSite() {
+            const url = window.location.origin + "{% url 'evento_publico_view' evento.slug %}";
+            if (navigator.share) {
+                navigator.share({
+                    title: '{{ evento.title }}',
+                    text: 'Venha celebrar nosso casamento!',
+                    url: url
+                }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(url);
+                alert('Link do site copiado para a área de transferência!');
+            }
+        }
+    </script>
+</body>
+</html>

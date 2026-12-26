@@ -58,7 +58,7 @@ class CasalPresentesTestCase(TestCase):
         response = self.client.post(f'/{self.evento.slug}/painel/contribuicoes/{self.contribuicao.id}/acao/', {
             'acao': 'confirmar'
         })
-        self.assertRedirects(response, f'/{self.evento.slug}/painel/')
+        self.assertRedirects(response, f'/{self.evento.slug}/painel/presentes/')
         
         self.contribuicao.refresh_from_db()
         self.assertEqual(self.contribuicao.status, 'CONFIRMADO')
