@@ -130,6 +130,7 @@ def criar_casamento_view(request):
                 style=draft.get('style'),
                 colors=", ".join(draft.get('colors', []))
             )
+            evento.create_default_pages()
 
             if 'wedding_draft' in request.session:
                 del request.session['wedding_draft']

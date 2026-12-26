@@ -53,6 +53,24 @@ class Evento(models.Model):
                 return True
         return False
 
+
+    def create_default_pages(self):
+        defaults = [
+            ("Página inicial", "inicio", True, True, 0),
+            ("Nossa história", "nossa-historia", True, False, 1),
+            ("Mensagens aos noivos", "mensagens", True, False, 2),
+            ("Cerimônia", "cerimonia", True, False, 3),
+            ("Festa", "festa", True, False, 4),
+            ("Dicas", "dicas", True, False, 5),
+            ("Sobre os padrinhos", "padrinhos", True, False, 6),
+        ]
+        for title, slug, is_active, is_home, order in defaults:
+            Pagina.objects.get_or_create(
+                evento=self,
+                slug=slug,
+                defaults={'title': title, 'is_active': is_active, 'is_home': is_home, 'order': order}
+            )
+
     def __str__(self):
         return self.title
 
@@ -157,3 +175,50 @@ class CasouCaseiContribuicaoPresente(models.Model):
 
     def __str__(self):
         return f"{self.contributor_name} - {self.presente.name} ({self.get_status_display()})"
+
+class PaginaQuerySet(models.QuerySet):
+    def for_evento(self, evento):
+        return self.filter(evento=evento)
+
+class PaginaManager(models.Manager):
+    def get_queryset(self):
+        return PaginaQuerySet(self.model, using=self._db)
+
+    def for_evento(self, evento):
+        return self.get_queryset().for_evento(evento)
+
+class Pagina(models.Model):
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='paginas', verbose_name="Evento")
+    title = models.CharField(max_length=150, verbose_name="Título da Página")
+    slug = models.SlugField(max_length=150, verbose_name="Slug")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordem")
+    is_active = models.BooleanField(default=True, verbose_name="Ativa")
+    is_home = models.BooleanField(default=False, verbose_name="Página Inicial")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = PaginaManager()
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"{self.title} ({self.evento.title})"
+
+class BlocoPagina(models.Model):
+    TIPO_CHOICES = [
+        ('CAPA', 'Capa (Imagem Principal)'),
+        ('TEXTO', 'Texto'),
+        ('IMAGEM', 'Imagem'),
+    ]
+
+    pagina = models.ForeignKey(Pagina, on_delete=models.CASCADE, related_name='blocos', verbose_name="Página")
+    tipo = models.CharField(max_length=20, choices=TIPO_CHOICES, default='TEXTO', verbose_name="Tipo de Bloco")
+    content = models.TextField(blank=True, null=True, verbose_name="Conteúdo / Legenda")
+    image = models.ImageField(upload_to='eventos/blocos/', validators=[validate_image_file], blank=True, null=True, verbose_name="Imagem")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordem")
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"Bloco {self.tipo} - {self.pagina.title}"

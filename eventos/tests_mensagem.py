@@ -11,6 +11,7 @@ class CasalMensagemTestCase(TestCase):
             date=date(2026, 10, 15)
         )
         self.evento.set_password("senha123")
+        self.evento.create_default_pages()
 
         self.mensagem_pendente = CasouCaseiMensagem.objects.create(
             evento=self.evento,
@@ -27,12 +28,12 @@ class CasalMensagemTestCase(TestCase):
 
     def test_enviar_mensagem_publica(self):
         """Garante que o convidado pode enviar mensagem e ela fica pendente."""
-        response = self.client.post(f'/{self.evento.slug}/', {
+        response = self.client.post(f'/{self.evento.slug}/pagina/mensagens/', {
             'form_type': 'mensagem',
             'author_name': 'Novo Convidado',
             'message': 'Desejo muito amor!'
         })
-        self.assertRedirects(response, f'/{self.evento.slug}/')
+        self.assertRedirects(response, f'/{self.evento.slug}/pagina/mensagens/')
         
         msg = CasouCaseiMensagem.objects.filter(author_name='Novo Convidado').first()
         self.assertIsNotNone(msg)
@@ -40,20 +41,20 @@ class CasalMensagemTestCase(TestCase):
 
     def test_honeypot_spam(self):
         """Garante que o honeypot anti-spam descarta a mensagem silenciosamente."""
-        response = self.client.post(f'/{self.evento.slug}/', {
+        response = self.client.post(f'/{self.evento.slug}/pagina/mensagens/', {
             'form_type': 'mensagem',
             'author_name': 'Spammer',
             'message': 'Spam content',
             'website': 'http://spam.com'
         })
-        self.assertRedirects(response, f'/{self.evento.slug}/')
+        self.assertRedirects(response, f'/{self.evento.slug}/pagina/mensagens/')
         
         msg = CasouCaseiMensagem.objects.filter(author_name='Spammer').first()
         self.assertIsNone(msg)
 
     def test_site_publico_exibe_apenas_aprovadas(self):
         """O site público do casal exibe apenas mensagens aprovadas."""
-        response = self.client.get(f'/{self.evento.slug}/')
+        response = self.client.get(f'/{self.evento.slug}/pagina/mensagens/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Felicidades!")
         self.assertNotContains(response, "Parabéns ao casal!")

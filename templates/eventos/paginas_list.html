@@ -1,0 +1,66 @@
+{% extends 'eventos/painel_base.html' %}
+
+{% block page_title %}Site > Páginas{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-xl font-serif font-bold text-slate-900">Páginas do Site</h2>
+            <p class="text-xs text-slate-500 mt-1">Gerencie a ordem, visibilidade e conteúdo das páginas do seu site.</p>
+        </div>
+        <a href="{% url 'casal_dashboard_view' evento.slug %}" class="text-xs text-rose-600 hover:text-rose-700 font-medium">← Voltar ao painel</a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden divide-y divide-slate-100">
+        {% for p in paginas %}
+            <div class="p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 {% if not p.is_active %}bg-slate-50 opacity-75{% endif %}">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-semibold text-slate-900 text-sm">{{ p.title }}</h3>
+                        {% if p.is_home %}
+                            <span class="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full font-medium">Início</span>
+                        {% endif %}
+                        {% if not p.is_active %}
+                            <span class="bg-slate-200 text-slate-600 text-xs px-2 py-0.5 rounded-full font-medium">Desabilitada</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs text-slate-400">URL: /{{ evento.slug }}/{% if not p.is_home %}pagina/{{ p.slug }}/{% endif %}</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                    <!-- Reordenar -->
+                    <form method="POST" class="flex items-center gap-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="pagina_id" value="{{ p.id }}">
+                        <button type="submit" name="action" value="subir" class="p-1.5 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-100 text-xs" title="Subir">⬆️</button>
+                        <button type="submit" name="action" value="descer" class="p-1.5 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-100 text-xs" title="Descer">⬇️</button>
+                    </form>
+
+                    <!-- Editar -->
+                    <a href="{% url 'casal_pagina_edit_view' evento.slug p.id %}" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium py-1.5 px-3 rounded-lg transition duration-200">
+                        Editar
+                    </a>
+
+                    <!-- Visualizar -->
+                    <a href="{% if p.is_home %}{% url 'evento_publico_view' evento.slug %}{% else %}{% url 'evento_pagina_publica_view' evento.slug p.slug %}{% endif %}" target="_blank" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium py-1.5 px-3 rounded-lg transition duration-200">
+                        Visualizar ↗
+                    </a>
+
+                    <!-- Habilitar / Desabilitar -->
+                    {% if not p.is_home %}
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="pagina_id" value="{{ p.id }}">
+                            <input type="hidden" name="action" value="toggle">
+                            <button type="submit" class="text-xs font-medium py-1.5 px-3 rounded-lg transition duration-200 {% if p.is_active %}bg-rose-50 text-rose-700 hover:bg-rose-100{% else %}bg-emerald-50 text-emerald-700 hover:bg-emerald-100{% endif %}">
+                                {% if p.is_active %}Desabilitar{% else %}Habilitar{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

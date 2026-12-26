@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
-from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente
+from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina
 from convidados.models import Convidado
 from datetime import date
 import csv
@@ -213,3 +213,94 @@ def casal_convidados_csv_view(request, slug):
         writer.writerow([c.name, c.email or '', c.phone or '', c.get_status_display(), 'Sim' if c.plus_one_allowed else 'Não', c.plus_one_name or ''])
         
     return response
+
+def casal_site_view(request, slug):
+    return redirect('casal_paginas_list_view', slug=slug)
+
+def casal_paginas_list_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    paginas = Pagina.objects.for_evento(evento)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        pagina_id = request.POST.get('pagina_id')
+        pagina = get_object_or_404(Pagina, id=pagina_id, evento=evento)
+
+        if action == 'toggle':
+            if not pagina.is_home:
+                pagina.is_active = not pagina.is_active
+                pagina.save()
+                messages.success(request, f'Status da página "{pagina.title}" alterado com sucesso!')
+        elif action == 'subir':
+            prev_pag = paginas.filter(order__lt=pagina.order).order_by('-order').first()
+            if prev_pag:
+                pagina.order, prev_pag.order = prev_pag.order, pagina.order
+                pagina.save()
+                prev_pag.save()
+        elif action == 'descer':
+            next_pag = paginas.filter(order__gt=pagina.order).order_by('order').first()
+            if next_pag:
+                pagina.order, next_pag.order = next_pag.order, pagina.order
+                pagina.save()
+                next_pag.save()
+
+        return redirect('casal_paginas_list_view', slug=slug)
+
+    ctx = get_panel_context(evento, request, 'site')
+    ctx.update({'paginas': paginas})
+    return render(request, 'eventos/paginas_list.html', ctx)
+
+def casal_pagina_edit_view(request, slug, pagina_id):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    pagina = get_object_or_404(Pagina, id=pagina_id, evento=evento)
+    blocos = BlocoPagina.objects.filter(pagina=pagina)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'add_bloco':
+            tipo = request.POST.get('tipo', 'TEXTO')
+            content = request.POST.get('content', '').strip()
+            image = request.FILES.get('image')
+            max_order = blocos.aggregate(models.Max('order'))['order__max'] or 0
+            BlocoPagina.objects.create(
+                pagina=pagina,
+                tipo=tipo,
+                content=content,
+                image=image,
+                order=max_order + 1
+            )
+            messages.success(request, 'Bloco adicionado com sucesso!')
+        elif action == 'remove_bloco':
+            bloco_id = request.POST.get('bloco_id')
+            bloco = get_object_or_404(BlocoPagina, id=bloco_id, pagina=pagina)
+            bloco.delete()
+            messages.success(request, 'Bloco removido com sucesso!')
+        elif action == 'subir_bloco':
+            bloco_id = request.POST.get('bloco_id')
+            bloco = get_object_or_404(BlocoPagina, id=bloco_id, pagina=pagina)
+            prev_b = blocos.filter(order__lt=bloco.order).order_by('-order').first()
+            if prev_b:
+                bloco.order, prev_b.order = prev_b.order, bloco.order
+                bloco.save()
+                prev_b.save()
+        elif action == 'descer_bloco':
+            bloco_id = request.POST.get('bloco_id')
+            bloco = get_object_or_404(BlocoPagina, id=bloco_id, pagina=pagina)
+            next_b = blocos.filter(order__gt=bloco.order).order_by('order').first()
+            if next_b:
+                bloco.order, next_b.order = next_b.order, bloco.order
+                bloco.save()
+                next_b.save()
+
+        return redirect('casal_pagina_edit_view', slug=slug, pagina_id=pagina_id)
+
+    ctx = get_panel_context(evento, request, 'site')
+    ctx.update({'pagina': pagina, 'blocos': blocos})
+    return render(request, 'eventos/pagina_edit.html', ctx)
