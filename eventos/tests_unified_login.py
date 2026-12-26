@@ -36,9 +36,10 @@ class UnifiedLoginLogoutTestCase(TestCase):
 
     def test_no_success_messages_on_logout_and_criar(self):
         """Garante que sair e acessar /painel/criar/ não gera mensagens soltas."""
-        self.client.force_login(self.user)
+        user_sem = User.objects.create_user(username="sem_msg", email="sem_msg@example.com", password="password")
+        self.client.force_login(user_sem)
         self.client.get('/accounts/logout/')
-        self.client.force_login(self.user)
+        self.client.force_login(user_sem)
         response = self.client.get('/painel/criar/')
         self.assertEqual(response.status_code, 200)
         messages_list = list(response.context['messages']) if 'messages' in response.context else []

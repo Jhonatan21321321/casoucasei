@@ -13,21 +13,22 @@ class LoginLoopAndCsrfTestCase(TestCase):
         self.assertIn('/accounts/google/login/', response['Location'])
 
     def test_criar_casamento_post_authenticated(self):
-        """Usuário logado consegue fazer POST em /painel/criar/ com CSRF válido e criar o evento."""
+        """Usuário logado consegue avançar pelos passos e criar o evento."""
         user = User.objects.create_user(username="testuser", email="test@example.com", password="password")
         self.client.force_login(user)
         
-        # Obter a página para capturar o cookie/token CSRF
-        response_get = self.client.get('/painel/criar/')
-        self.assertEqual(response_get.status_code, 200)
-
+        self.client.post('/painel/criar/', {'step': 1, 'action': 'next', 'partner1': 'Maria', 'partner2': 'João'})
+        self.client.post('/painel/criar/', {'step': 2, 'action': 'next', 'email_amor': ''})
+        self.client.post('/painel/criar/', {'step': 3, 'action': 'next', 'date': '2026-10-20'})
+        self.client.post('/painel/criar/', {'step': 4, 'action': 'next', 'style': 'Moderno'})
+        self.client.post('/painel/criar/', {'step': 5, 'action': 'next', 'colors': ['Azul']})
+        
         response_post = self.client.post('/painel/criar/', {
-            'couple_names': 'Maria & João',
-            'slug': 'maria-e-joao',
-            'date': '2026-10-20'
+            'step': 6,
+            'action': 'next',
+            'slug': 'maria-e-joao'
         }, follow=False)
 
-        # Deve redirecionar para o painel criado (302)
         self.assertEqual(response_post.status_code, 302)
         self.assertIn('/maria-e-joao/painel/', response_post['Location'])
         
