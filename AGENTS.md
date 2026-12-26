@@ -87,3 +87,7 @@ Como reverter: <revert do PR / migration reversivel>
 ```
 
 Codigo, commits e branches em ingles; comunicacao em portugues. Fale somente com CTO e QA.
+## Regras de Negócio
+- Leia o REGRAS.md no início de cada sessão.
+- Quando eu pedir uma regra nova ou mudar uma, atualize a linha no REGRAS.md. Substitua a antiga, não acumule.
+- Se passar de 25 linhas, compacte.
