@@ -48,7 +48,7 @@ class CasalPainelTestCase(TestCase):
         session[f'evento_painel_{self.evento_a.id}'] = True
         session.save()
 
-        response = self.client.get(f'/{self.evento_a.slug}/painel/')
+        response = self.client.get(f'/{self.evento_a.slug}/painel/convidados/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Convidado da Ana")
         self.assertNotContains(response, "Convidado da Carla")

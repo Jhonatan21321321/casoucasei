@@ -38,7 +38,7 @@ class CsrfTokenAndFormCheckTestCase(TestCase):
         self.client.force_login(self.user)
         self.client.session[f'evento_painel_{self.evento.id}'] = True
         self.client.session.save()
-        res_dash = self.client.get(f'/{self.evento.slug}/painel/')
+        res_dash = self.client.get(f'/{self.evento.slug}/painel/presentes/')
         self.assertEqual(res_dash.status_code, 200)
         self.assertContains(res_dash, 'csrfmiddlewaretoken')
 
