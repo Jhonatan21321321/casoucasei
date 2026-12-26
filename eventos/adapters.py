@@ -8,9 +8,15 @@ class CasouCaseiAccountAdapter(DefaultAccountAdapter):
     def generate_unique_username(self, txt, regex=None):
         return f"u_{uuid.uuid4().hex}"
 
+    def add_message(self, request, level, message_tag, message, extra_tags=''):
+        pass
+
 class CasouCaseiSocialAccountAdapter(DefaultSocialAccountAdapter):
     def generate_unique_username(self, txt, regex=None):
         return f"u_{uuid.uuid4().hex}"
+
+    def add_message(self, request, level, message_tag, message, extra_tags=''):
+        pass
 
     def populate_user(self, request, sociallogin, data):
         user = super().populate_user(request, sociallogin, data)

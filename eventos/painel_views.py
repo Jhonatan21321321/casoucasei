@@ -6,6 +6,7 @@ from convidados.models import Convidado
 import csv
 
 def casal_login_view(request, slug):
+    list(messages.get_messages(request))
     evento = get_object_or_404(Evento, slug=slug)
     
     unauthorized_email = request.session.pop('unauthorized_google_email', None)
@@ -40,9 +41,9 @@ def accounts_signup_redirect_view(request):
     return redirect('google_login')
 
 def casal_logout_view(request, slug):
+    list(messages.get_messages(request))
     evento = get_object_or_404(Evento, slug=slug)
     request.session.pop(f'evento_painel_{evento.id}', None)
-    messages.success(request, 'Você saiu do painel com sucesso.')
     return redirect('casal_login_view', slug=slug)
 
 def casal_dashboard_view(request, slug):
