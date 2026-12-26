@@ -15,6 +15,8 @@ class Evento(models.Model):
     title = models.CharField(max_length=200, verbose_name="Título do Evento")
     slug = models.SlugField(unique=True, max_length=200, verbose_name="Slug (URL)")
     couple_names = models.CharField(max_length=255, verbose_name="Nome dos Noivos")
+    couple_email = models.EmailField(blank=True, null=True, verbose_name="E-mail Principal do Casal (Legado)")
+    couple_emails = models.TextField(blank=True, null=True, verbose_name="E-mails Google Autorizados (um por linha ou separados por vírgula)")
     couple_pin = models.CharField(max_length=128, blank=True, null=True, verbose_name="Senha do Painel (Hash)")
     pix_key = models.CharField(max_length=255, blank=True, null=True, verbose_name="Chave Pix (Global do Casal)")
     pix_key_type = models.CharField(max_length=50, blank=True, null=True, verbose_name="Tipo da Chave Pix")
@@ -35,6 +37,19 @@ class Evento(models.Model):
         if not self.couple_pin:
             return False
         return check_password(raw_password, self.couple_pin)
+
+    def is_email_authorized(self, email):
+        if not email:
+            return False
+        email_lower = email.strip().lower()
+        if self.couple_email and self.couple_email.strip().lower() == email_lower:
+            return True
+        if self.couple_emails:
+            # Separar por vírgula ou quebra de linha
+            allowed = [e.strip().lower() for e in self.couple_emails.replace(',', '\n').split('\n') if e.strip()]
+            if email_lower in allowed:
+                return True
+        return False
 
     def __str__(self):
         return self.title

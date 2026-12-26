@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-mail não vinculado - CasouCasei</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-center items-center px-4">
+    <div class="bg-white shadow-lg rounded-2xl p-8 max-w-md w-full border border-slate-100 text-center space-y-6">
+        <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">
+            ⚠️
+        </div>
+        <div>
+            <h1 class="text-2xl font-serif font-bold text-slate-900 mb-2">E-mail não vinculado</h1>
+            <p class="text-slate-600 text-sm leading-relaxed">
+                O e-mail <strong class="text-slate-900">{% if email %}{{ email }}{% else %}utilizado{% endif %}</strong> não está vinculado a nenhum casamento cadastrado na plataforma CasouCasei.
+            </p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs text-slate-500">
+            Caso você seja um noivo ou noiva, verifique se está logado com a conta Google correta cadastrada pelos administradores no painel.
+        </div>
+        <div class="pt-2">
+            {% if evento %}
+                <a href="{% url 'casal_login_view' evento.slug %}" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 px-4 rounded-xl transition duration-200 text-sm inline-block shadow-sm">
+                    Voltar para o Login
+                </a>
+            {% else %}
+                <a href="{% url 'homepage' %}" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 px-4 rounded-xl transition duration-200 text-sm inline-block shadow-sm">
+                    Voltar para a Página Inicial
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -6,8 +6,20 @@ from convidados.models import Convidado
 import csv
 
 def casal_login_view(request, slug):
+    list(messages.get_messages(request))
     evento = get_object_or_404(Evento, slug=slug)
     
+    unauthorized_email = request.session.pop('unauthorized_google_email', None)
+    if unauthorized_email:
+        return render(request, 'eventos/nao_vinculado.html', {'email': unauthorized_email, 'evento': evento})
+
+    if request.user.is_authenticated and request.user.email:
+        if evento.is_email_authorized(request.user.email):
+            request.session[f'evento_painel_{evento.id}'] = True
+            return redirect('casal_dashboard_view', slug=slug)
+        elif request.method == 'GET' and not request.session.get(f'evento_painel_{evento.id}'):
+            messages.warning(request, f'A conta Google ({request.user.email}) não está vinculada a este casamento. Entre com a conta correta ou utilize a senha do painel.')
+
     if request.method == 'POST':
         pin = request.POST.get('pin', '')
         if evento.check_password(pin):
@@ -18,16 +30,33 @@ def casal_login_view(request, slug):
             
     return render(request, 'eventos/painel_login.html', {'evento': evento})
 
+def nao_vinculado_geral_view(request):
+    email = request.session.pop('unauthorized_google_email', request.GET.get('email', ''))
+    return render(request, 'eventos/nao_vinculado.html', {'email': email})
+
+def accounts_login_redirect_view(request):
+    return redirect('google_login')
+
+def accounts_signup_redirect_view(request):
+    return redirect('google_login')
+
 def casal_logout_view(request, slug):
+    list(messages.get_messages(request))
     evento = get_object_or_404(Evento, slug=slug)
     request.session.pop(f'evento_painel_{evento.id}', None)
-    messages.success(request, 'Você saiu do painel com sucesso.')
     return redirect('casal_login_view', slug=slug)
 
 def casal_dashboard_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     
-    if not request.session.get(f'evento_painel_{evento.id}'):
+    authorized = request.session.get(f'evento_painel_{evento.id}')
+    if not authorized and request.user.is_authenticated and request.user.email:
+        if evento.is_email_authorized(request.user.email):
+            authorized = True
+            request.session[f'evento_painel_{evento.id}'] = True
+
+    if not authorized:
+        messages.error(request, 'Acesso não autorizado. Por favor, faça login com a conta Google correta ou utilize a senha do evento.')
         return redirect('casal_login_view', slug=slug)
         
     convidados = Convidado.objects.for_evento(evento)
@@ -43,7 +72,6 @@ def casal_dashboard_view(request, slug):
         messages.success(request, 'Chave Pix atualizada com sucesso!')
         return redirect('casal_dashboard_view', slug=slug)
 
-    # Filtro de status de convidados
     status_filter = request.GET.get('status', '')
     if status_filter in ['PENDENTE', 'CONFIRMADO', 'RECUSADO']:
         convidados = convidados.filter(status=status_filter)

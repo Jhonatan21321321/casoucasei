@@ -3,59 +3,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CasouCasei - Site de Casamento</title>
+    <title>CasouCasei - Crie seu Site de Casamento Perfeito</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
-    <!-- Header / Hero -->
-    <header class="relative bg-slate-900 text-white overflow-hidden">
-        {% if evento and evento.cover_image %}
-            <div class="absolute inset-0 z-0 opacity-40 bg-cover bg-center" style="background-image: url('{{ evento.cover_image.url }}');"></div>
-        {% endif %}
-        <div class="relative z-10 max-w-4xl mx-auto px-4 py-20 sm:py-28 text-center flex flex-col items-center">
-            <span class="text-rose-400 font-semibold text-sm tracking-widest uppercase mb-2">Estamos nos casando</span>
-            <h1 class="text-4xl sm:text-6xl font-serif font-bold mb-4">{{ evento.couple_names|default:"Noivos" }}</h1>
-            <p class="text-lg sm:text-xl text-slate-200 font-light mb-8">{{ evento.title|default:"Nosso Casamento" }}</p>
-            <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-                <a href="{{ evento.get_absolute_url }}" class="bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 px-8 rounded-full shadow-lg transition duration-200">
-                    Explorar Site
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen justify-between">
+    
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-50 py-4 px-6 flex justify-between items-center max-w-6xl mx-auto w-full">
+        <div class="flex items-center space-x-2">
+            <span class="text-2xl">💍</span>
+            <span class="font-serif font-bold text-xl text-slate-900 tracking-tight">CasouCasei</span>
+        </div>
+        <div class="flex items-center space-x-3">
+            <a href="#recursos" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hidden sm:inline">Recursos</a>
+            <a href="#planos" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hidden sm:inline">Planos</a>
+            
+            {% if request.user.is_authenticated %}
+                {% if single_evento %}
+                    <a href="{% url 'casal_dashboard_view' single_evento.slug %}" class="text-xs sm:text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl transition duration-200">Ir para meu painel</a>
+                {% elif user_eventos %}
+                    <a href="{% url 'selecionar_casamento' %}" class="text-xs sm:text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl transition duration-200">Meus painéis</a>
+                {% else %}
+                    <a href="{% url 'criar_casamento' %}" class="text-xs sm:text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-xl transition duration-200">Criar meu casamento</a>
+                {% endif %}
+                <a href="{% url 'universal_logout' %}" class="text-xs font-medium text-slate-500 hover:text-rose-600 px-2 py-2">Sair</a>
+            {% else %}
+                <a href="{% url 'google_login' %}" class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 px-4 py-2 rounded-xl transition duration-200 shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.17 21.36 7.21 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.2C.44 8.12 0 9.87 0 11.7s.44 3.58 1.2 5.12l4.08-3.15z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.21 0 3.17 2.64 1.2 6.58l4.08 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                    </svg>
+                    Entrar com o Google
                 </a>
-                <a href="{{ evento.painel_url }}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 px-8 rounded-full shadow-lg transition duration-200 ml-4">
-                    Entrar no Painel
-                </a>
+                <a href="{% url 'criar_casamento' %}" class="text-xs sm:text-sm font-medium text-rose-600 hover:text-rose-700 bg-rose-50 px-4 py-2 rounded-xl transition duration-200 hidden sm:inline">Criar meu casamento</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-gradient-to-b from-slate-900 to-slate-800 text-white py-20 sm:py-32 px-4 text-center">
+        <div class="max-w-4xl mx-auto space-y-6">
+            <span class="inline-block bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold uppercase tracking-widest px-3 py-1 rounded-full">Plataforma Multi-Casal</span>
+            <h1 class="text-4xl sm:text-6xl font-serif font-bold leading-tight">O site dos seus sonhos, criado em minutos.</h1>
+            <p class="text-lg sm:text-xl text-slate-300 font-light max-w-2xl mx-auto">Gerencie a lista de convidados, RSVP inteligente, mural de recados e lista de presentes com recebimento direto via Pix.</p>
+            <div class="pt-4 flex flex-col sm:flex-row justify-center items-center gap-4">
+                {% if request.user.is_authenticated and single_evento %}
+                    <a href="{% url 'casal_dashboard_view' single_evento.slug %}" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 px-8 rounded-xl shadow-lg transition duration-200 text-base text-center">
+                        Ir para meu painel
+                    </a>
+                {% else %}
+                    <a href="{% url 'google_login' %}" class="w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-800 font-medium py-3.5 px-8 rounded-xl shadow-lg transition duration-200 text-base text-center flex items-center justify-center gap-3">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.2v3.15C3.17 21.36 7.21 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.2C.44 8.12 0 9.87 0 11.7s.44 3.58 1.2 5.12l4.08-3.15z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.21 0 3.17 2.64 1.2 6.58l4.08 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                        </svg>
+                        Entrar com o Google
+                    </a>
+                    <a href="{% url 'criar_casamento' %}" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 px-8 rounded-xl shadow-lg transition duration-200 text-base text-center">
+                        Criar meu casamento
+                    </a>
+                {% endif %}
             </div>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-4xl mx-auto px-4 py-12 space-y-8">
+    <!-- Main Content / Features -->
+    <main class="max-w-6xl mx-auto px-4 py-20 space-y-24 w-full">
         
-        <!-- Seção Visão Rápida -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10">
-            <h2 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900 mb-4">O que esperar?</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center">
-                    <div class="text-rose-600 text-3xl mb-2">💍</div>
-                    <h3 class="font-semibold text-slate-900">RSVP de Presença</h3>
-                    <p class="text-slate-500 text-sm">Confirme ou recuse sua presença facilmente.</p>
+        <!-- Recursos -->
+        <section id="recursos" class="space-y-12">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <h2 class="text-3xl font-serif font-bold text-slate-900">Tudo o que vocês precisam em um só lugar</h2>
+                <p class="text-slate-600 text-sm sm:text-base">Ferramentas modernas e intuitivas para facilitar a organização do seu casamento.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center text-rose-600 text-xl font-bold"> RSVP </div>
+                    <h3 class="font-serif font-bold text-xl text-slate-900">RSVP Inteligente</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Confirmação de presença online com link exclusivo por convidado, gestão de acompanhantes e exportação em CSV.</p>
                 </div>
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center">
-                    <div class="text-emerald-600 text-3xl mb-2">💬</div>
-                    <h3 class="font-semibold text-slate-900">Mural de Mensagens</h3>
-                    <p class="text-slate-500 text-sm">Deixe recados para os noivos.</p>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 text-xl font-bold"> 🎁 </div>
+                    <h3 class="font-serif font-bold text-xl text-slate-900">Presentes com Pix</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Lista de presentes em dinheiro direto na sua conta via Pix com QR Code, copia e cola e confirmação de recebimento.</p>
                 </div>
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-center">
-                    <div class="text-emerald-600 text-3xl mb-2">💎</div>
-                    <h3 class="font-semibold text-slate-900">Lista de Presentes</h3>
-                    <p class="text-slate-500 text-sm">Contribua via Pix ou escolha um presente.</p>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 text-xl font-bold"> 💬 </div>
+                    <h3 class="font-serif font-bold text-xl text-slate-900">Mural de Recados</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Mensagens carinhosas dos convidados com moderação completa pelos noivos no painel exclusivo.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Rodapé -->
-        <footer class="bg-white border-t border-slate-100 py-8 text-center text-xs text-slate-400">
-            CasouCasei &copy; 2026 - Todos os direitos reservados
-        </footer>
+        <!-- Planos / SaaS -->
+        <section id="planos" class="space-y-12 bg-slate-100/70 p-8 sm:p-16 rounded-3xl">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="text-rose-600 font-semibold text-xs uppercase tracking-widest">Planos Transparentes</span>
+                <h2 class="text-3xl font-serif font-bold text-slate-900">Escolha o plano ideal para o seu dia</h2>
+                <p class="text-slate-600 text-sm sm:text-base">Comece gratuitamente e evolua para recursos ilimitados.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <!-- Plano Essencial -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <span class="inline-block bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-1 rounded-full uppercase">Essencial</span>
+                        <h3 class="text-3xl font-serif font-bold text-slate-900">Grátis</h3>
+                        <p class="text-slate-500 text-sm">Perfeito para casais que buscam praticidade sem custo.</p>
+                        <ul class="space-y-3 text-sm text-slate-600 pt-4 border-t border-slate-100">
+                            <li>✓ Site personalizado com URL única</li>
+                            <li>✓ RSVP online básico</li>
+                            <li>✓ Mural de recados moderado</li>
+                            <li>✓ Lista de presentes Pix</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'criar_casamento' %}" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 rounded-xl transition duration-200 text-sm text-center">
+                        Criar Conta Grátis
+                    </a>
+                </div>
+
+                <!-- Plano Premium -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border-2 border-rose-500 flex flex-col justify-between space-y-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-rose-500 text-white text-xs font-bold px-4 py-1 rounded-bl-xl uppercase tracking-wider">Mais Popular</div>
+                    <div class="space-y-4">
+                        <span class="inline-block bg-rose-50 text-rose-700 text-xs font-semibold px-3 py-1 rounded-full uppercase">Premium</span>
+                        <h3 class="text-3xl font-serif font-bold text-slate-900">R$ 97 <span class="text-sm font-normal text-slate-500">único</span></h3>
+                        <p class="text-slate-500 text-sm">Para casais que querem recursos avançados e exclusividade.</p>
+                        <ul class="space-y-3 text-sm text-slate-600 pt-4 border-t border-slate-100">
+                            <li>✓ Tudo do plano Essencial</li>
+                            <li>✓ Domínio personalizado (.com.br)</li>
+                            <li>✓ Galeria de fotos em alta resolução</li>
+                            <li>✓ Suporte prioritário via WhatsApp</li>
+                        </ul>
+                    </div>
+                    <a href="{% url 'criar_casamento' %}" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 rounded-xl transition duration-200 text-sm text-center shadow-md">
+                        Assinar Premium
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action Final -->
+        <section class="bg-rose-600 text-white p-10 sm:p-16 rounded-3xl text-center space-y-6 shadow-xl">
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold">Pronto para criar o site do seu casamento?</h2>
+            <p class="text-rose-100 text-base max-w-xl mx-auto">Junte-se a centenas de casais que já celebraram o amor com a nossa plataforma.</p>
+            <div class="pt-2">
+                <a href="{% url 'criar_casamento' %}" class="bg-white hover:bg-slate-100 text-rose-600 font-bold py-4 px-10 rounded-xl shadow-lg transition duration-200 text-base inline-block">
+                    Criar meu casamento
+                </a>
+            </div>
+        </section>
+
     </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-100 py-12 text-center text-xs text-slate-400">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="text-lg">💍</span>
+                <span class="font-serif font-bold text-slate-800">CasouCasei</span>
+            </div>
+            <p>CasouCasei &copy; 2026 - Todos os direitos reservados</p>
+            <div class="flex space-x-4">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'universal_logout' %}" class="hover:text-slate-600">Sair</a>
+                {% else %}
+                    <a href="{% url 'google_login' %}" class="hover:text-slate-600">Entrar com Google</a>
+                {% endif %}
+            </div>
+        </div>
+    </footer>
 </body>
 </html>
