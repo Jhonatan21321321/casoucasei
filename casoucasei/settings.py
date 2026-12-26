@@ -130,6 +130,7 @@ ACCOUNT_LOGIN_BY_CODE_ENABLED = False
 
 SOCIALACCOUNT_LOGIN_ON_GET = True
 SOCIALACCOUNT_AUTO_SIGNUP = True
+ACCOUNT_ADAPTER = 'eventos.adapters.CasouCaseiAccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'eventos.adapters.CasouCaseiSocialAccountAdapter'
 
 google_client_id = os.environ.get('GOOGLE_CLIENT_ID', '')
