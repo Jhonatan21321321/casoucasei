@@ -1,12 +1,29 @@
+import uuid
+from allauth.account.adapter import DefaultAccountAdapter
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
-from django.core.exceptions import PermissionDenied
 from django.shortcuts import resolve_url
 from eventos.models import Evento
 
+class CasouCaseiAccountAdapter(DefaultAccountAdapter):
+    def generate_unique_username(self, txt, regex=None):
+        return f"u_{uuid.uuid4().hex}"
+
 class CasouCaseiSocialAccountAdapter(DefaultSocialAccountAdapter):
-    def pre_social_login(self, request, sociallogin):
-        # Non-interferir no fluxo de login - permitir auto-signup
-        pass
+    def generate_unique_username(self, txt, regex=None):
+        return f"u_{uuid.uuid4().hex}"
+
+    def populate_user(self, request, sociallogin, data):
+        user = super().populate_user(request, sociallogin, data)
+        user.username = f"u_{uuid.uuid4().hex}"
+        extra_data = sociallogin.account.extra_data
+        if extra_data:
+            given_name = extra_data.get('given_name') or extra_data.get('name') or data.get('first_name')
+            if given_name:
+                user.first_name = given_name
+            email = extra_data.get('email') or data.get('email')
+            if email:
+                user.email = email
+        return user
 
     def get_login_redirect_url(self, request):
         if request and request.user.is_authenticated and request.user.email:
