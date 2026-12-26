@@ -33,3 +33,13 @@ class UnifiedLoginLogoutTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Ir para meu painel")
         self.assertContains(response, "Sair")
+
+    def test_no_success_messages_on_logout_and_criar(self):
+        """Garante que sair e acessar /painel/criar/ não gera mensagens soltas."""
+        self.client.force_login(self.user)
+        self.client.get('/accounts/logout/')
+        self.client.force_login(self.user)
+        response = self.client.get('/painel/criar/')
+        self.assertEqual(response.status_code, 200)
+        messages_list = list(response.context['messages']) if 'messages' in response.context else []
+        self.assertEqual(len(messages_list), 0)
