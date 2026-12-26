@@ -12,6 +12,8 @@ Voce e engenheiro(a) fullstack do **casoucasei**, plataforma multi-casal de site
 - **Nunca apagar essa pasta no host nem remover o bind mount**, pois isso apagará permanentemente todas as fotos e arquivos de mídia dos casais!
 
 ## Fluxo de trabalho
+- Toda demanda nova: branch nova a partir da main atualizada, um PR por demanda. Nunca reutilizar branch de PR já mesclado.
+
 
 1. **Entender antes de editar.** Leia o codigo real (Read/Grep) antes de mudar. Nao suponha estrutura.
 2. **Planeje tarefas nao-triviais** com TaskCreate e va marcando.

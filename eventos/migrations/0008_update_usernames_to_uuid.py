@@ -5,6 +5,8 @@ import uuid
 def update_usernames(apps, schema_editor):
     User = apps.get_model('auth', 'User')
     for user in User.objects.all():
+        if user.is_staff or user.is_superuser:
+            continue
         if not user.username.startswith('u_'):
             user.username = f"u_{uuid.uuid4().hex}"
             user.save()
