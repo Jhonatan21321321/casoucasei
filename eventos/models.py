@@ -222,3 +222,11 @@ class BlocoPagina(models.Model):
 
     def __str__(self):
         return f"Bloco {self.tipo} - {self.pagina.title}"
+
+class UserProfile(models.Model):
+    user = models.OneToOneField('auth.User', on_delete=models.CASCADE, related_name='profile', verbose_name="Usuário")
+    phone = models.CharField(max_length=30, blank=True, null=True, verbose_name="Telefone")
+    bio = models.TextField(max_length=300, blank=True, null=True, verbose_name="Sobre você")
+
+    def __str__(self):
+        return f"Perfil de {self.user.email}"

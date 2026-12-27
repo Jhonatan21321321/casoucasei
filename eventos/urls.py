@@ -4,7 +4,7 @@ from .painel_views import (
     casal_login_view, casal_logout_view, casal_dashboard_view, 
     casal_convidados_csv_view, casal_mensagem_acao_view, casal_contribuicao_acao_view,
     casal_site_view, casal_paginas_list_view, casal_pagina_edit_view, casal_paginas_reordenar_view,
-    casal_presentes_view, casal_convidados_view
+    casal_presentes_view, casal_convidados_view, casal_conta_view, casal_configuracoes_view
 )
 
 urlpatterns = [
@@ -19,6 +19,8 @@ urlpatterns = [
     path('<slug:slug>/painel/convidados/csv/', casal_convidados_csv_view, name='casal_convidados_csv_view'),
     path('<slug:slug>/painel/mensagens/<int:msg_id>/acao/', casal_mensagem_acao_view, name='casal_mensagem_acao_view'),
     path('<slug:slug>/painel/contribuicoes/<int:contrib_id>/acao/', casal_contribuicao_acao_view, name='casal_contribuicao_acao_view'),
+    path('<slug:slug>/painel/conta/', casal_conta_view, name='casal_conta_view'),
+    path('<slug:slug>/painel/configuracoes/', casal_configuracoes_view, name='casal_configuracoes_view'),
     path('<slug:slug>/painel/', casal_dashboard_view, name='casal_dashboard_view'),
     path('<slug:slug>/pagina/<slug:page_slug>/', evento_pagina_publica_view, name='evento_pagina_publica_view'),
     path('<slug:slug>/', evento_publico_view, name='evento_publico_view'),

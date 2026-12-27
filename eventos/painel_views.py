@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
-from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina
+from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile
 from convidados.models import Convidado
 from datetime import date
 import csv
@@ -345,3 +345,47 @@ def casal_paginas_reordenar_view(request, slug):
         return HttpResponse("OK", status=200)
 
     return HttpResponse("Método não permitido", status=405)
+
+def casal_conta_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    profile, created = UserProfile.objects.get_or_create(user=request.user)
+
+    if request.method == 'POST':
+        first_name = request.POST.get('first_name', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        bio = request.POST.get('bio', '').strip()
+
+        request.user.first_name = first_name
+        request.user.save()
+
+        profile.phone = phone
+        profile.bio = bio
+        profile.save()
+
+        messages.success(request, 'Informações da conta atualizadas com sucesso!')
+        return redirect('casal_conta_view', slug=slug)
+
+    name_source = request.user.first_name or request.user.email or "UC"
+    parts = name_source.split()
+    if len(parts) >= 2:
+        initials = (parts[0][0] + parts[1][0]).upper()
+    else:
+        initials = name_source[:2].upper()
+
+    ctx = get_panel_context(evento, request, 'conta')
+    ctx.update({
+        'profile': profile,
+        'initials': initials,
+    })
+    return render(request, 'eventos/conta.html', ctx)
+
+def casal_configuracoes_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    ctx = get_panel_context(evento, request, 'configuracoes')
+    return render(request, 'eventos/configuracoes.html', ctx)

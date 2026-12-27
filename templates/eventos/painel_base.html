@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Painel do Casal - {{ evento.title }}{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    {% load static %}
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    <style>
+        .htmx-request #htmx-indicator {
+            display: block !important;
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
     <!-- Topo fixo -->
@@ -32,7 +39,7 @@
 
     <!-- Menu Lateral (Drawer) -->
     <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-72 bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6">
-        <div class="space-y-6">
+        <div class="space-y-6 overflow-y-auto pr-1 max-h-[calc(100vh-100px)]">
             <div class="flex justify-between items-start border-b border-slate-100 pb-4">
                 <div>
                     <h2 class="font-serif font-bold text-lg text-slate-900">{{ evento.couple_names }}</h2>
@@ -50,26 +57,34 @@
             </div>
 
             <!-- Menu Principal -->
-            <nav id="mainNav" class="space-y-1.5 {% if current_page == 'site' or current_page == 'site_submenu' %}hidden{% endif %}">
-                <a href="{% url 'casal_dashboard_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'inicio' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
+            <nav id="mainNav" class="space-y-1.5 {% if current_page == 'site' or current_page == 'site_submenu' or current_page == 'convites' or current_page == 'conta' or current_page == 'configuracoes' %}hidden{% endif %}">
+                <a href="{% url 'casal_dashboard_view' evento.slug %}" hx-get="{% url 'casal_dashboard_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'inicio' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
                     <span>🏠</span> Início
                 </a>
-                <button onclick="showSiteSubmenu()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition duration-200">
+                <button onclick="showSubmenu('siteSubmenu')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition duration-200">
                     <span class="flex items-center gap-3"><span>✏️</span> Site</span>
                     <span class="text-slate-400">›</span>
                 </button>
-                <a href="{% url 'casal_presentes_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'presentes' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
+                <a href="{% url 'casal_presentes_view' evento.slug %}" hx-get="{% url 'casal_presentes_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'presentes' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
                     <span>🎁</span> Presentes
                 </a>
-                <a href="{% url 'casal_convidados_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'convidados' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
+                <a href="{% url 'casal_convidados_view' evento.slug %}" hx-get="{% url 'casal_convidados_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'convidados' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
                     <span>📋</span> Confirmação de presença
                 </a>
+                <button onclick="showSubmenu('convitesSubmenu')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition duration-200">
+                    <span class="flex items-center gap-3"><span>✉️</span> Convites</span>
+                    <span class="text-slate-400">›</span>
+                </button>
+                <button onclick="showSubmenu('contaSubmenu')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition duration-200">
+                    <span class="flex items-center gap-3"><span>👤</span> Sua conta</span>
+                    <span class="text-slate-400">›</span>
+                </button>
             </nav>
 
             <!-- Submenu Site -->
             <nav id="siteSubmenu" class="space-y-4 {% if current_page != 'site' and current_page != 'site_submenu' %}hidden{% endif %}">
                 <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
-                    <button onclick="showMainMenu()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-sm" aria-label="Voltar ao menu">←</button>
+                    <button onclick="showMainMenu()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-sm" aria-label="Voltar">←</button>
                     <div>
                         <h3 class="font-serif font-bold text-sm text-slate-900">Site</h3>
                         <p class="text-[11px] text-slate-400">Personalize e edite cada detalhe</p>
@@ -80,7 +95,7 @@
                     <div>
                         <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5 px-2">Personalização</p>
                         <div class="space-y-1">
-                            <a href="{% url 'casal_paginas_list_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition bg-rose-50 text-rose-600 font-semibold">
+                            <a href="{% url 'casal_paginas_list_view' evento.slug %}" hx-get="{% url 'casal_paginas_list_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium bg-rose-50 text-rose-600 font-semibold transition">
                                 <span>📄</span> Páginas
                             </a>
                             <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
@@ -121,6 +136,54 @@
                     </div>
                 </div>
             </nav>
+
+            <!-- Submenu Convites -->
+            <nav id="convitesSubmenu" class="space-y-4 hidden">
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                    <button onclick="showMainMenu()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-sm" aria-label="Voltar">←</button>
+                    <div>
+                        <h3 class="font-serif font-bold text-sm text-slate-900">Convites</h3>
+                        <p class="text-[11px] text-slate-400">Crie convites e save the date</p>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                        <span class="flex items-center gap-3"><span>✉️</span> Convite digital</span>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                    </div>
+                    <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                        <span class="flex items-center gap-3"><span>📅</span> Save the date</span>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Submenu Sua Conta -->
+            <nav id="contaSubmenu" class="space-y-4 {% if current_page != 'conta' and current_page != 'configuracoes' %}hidden{% endif %}">
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                    <button onclick="showMainMenu()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-sm" aria-label="Voltar">←</button>
+                    <div>
+                        <h3 class="font-serif font-bold text-sm text-slate-900">Sua conta</h3>
+                        <p class="text-[11px] text-slate-400">Dados da conta, plano e suporte</p>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <a href="{% url 'casal_conta_view' evento.slug %}" hx-get="{% url 'casal_conta_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition {% if current_page == 'conta' %}bg-rose-50 text-rose-600 font-semibold{% endif %}">
+                        <span>👤</span> Sua conta
+                    </a>
+                    <a href="{% url 'casal_configuracoes_view' evento.slug %}" hx-get="{% url 'casal_configuracoes_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition {% if current_page == 'configuracoes' %}bg-rose-50 text-rose-600 font-semibold{% endif %}">
+                        <span>⚙️</span> Configurações
+                    </a>
+                    <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                        <span class="flex items-center gap-3"><span>💳</span> Plano e pagamento</span>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                    </div>
+                    <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                        <span class="flex items-center gap-3"><span>❓</span> Central de ajuda</span>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                    </div>
+                </div>
+            </nav>
         </div>
 
         <div class="pt-4 border-t border-slate-100">
@@ -131,7 +194,12 @@
     </aside>
 
     <!-- Conteúdo Principal -->
-    <main class="max-w-4xl mx-auto px-4 py-6 w-full flex-grow space-y-6">
+    <main id="mainContent" class="max-w-4xl mx-auto px-4 py-6 w-full flex-grow space-y-6">
+        <!-- Indicador de carregamento HTMX -->
+        <div id="htmx-indicator" class="htmx-indicator hidden text-center py-2">
+            <span class="inline-block animate-spin rounded-full h-5 w-5 border-b-2 border-rose-600"></span>
+        </div>
+
         {% if messages %}
             <div class="space-y-2">
                 {% for message in messages %}
@@ -157,13 +225,14 @@
             overlay.classList.toggle('hidden');
         }
 
-        function showSiteSubmenu() {
+        function showSubmenu(submenuId) {
             document.getElementById('mainNav').classList.add('hidden');
-            document.getElementById('siteSubmenu').classList.remove('hidden');
+            document.querySelectorAll('#sidebar nav[id$="Submenu"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(submenuId).classList.remove('hidden');
         }
 
         function showMainMenu() {
-            document.getElementById('siteSubmenu').classList.add('hidden');
+            document.querySelectorAll('#sidebar nav[id$="Submenu"]').forEach(el => el.classList.add('hidden'));
             document.getElementById('mainNav').classList.remove('hidden');
         }
 
