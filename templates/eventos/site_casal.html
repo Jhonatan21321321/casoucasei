@@ -3,20 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ pagina_atual.title|default:evento.title }} - Casamento de {{ evento.couple_names }}</title>
+    <title>{{ pagina_atual.title|default:evento.title }} - Casamento de {{ site_data.couple_names|default:evento.couple_names }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-color: {{ site_data.primary_color|default:'#e11d48' }};
+            --secondary-color: {{ site_data.secondary_color|default:'#475569' }};
+        }
+        body {
+            {% if site_data.font == 'modern' %}font-family: ui-sans-serif, system-ui, sans-serif;
+            {% elif site_data.font == 'elegant' %}font-family: "Playfair Display", Georgia, serif;
+            {% elif site_data.font == 'clean' %}font-family: system-ui, sans-serif;
+            {% elif site_data.font == 'romantic' %}font-family: "Baskerville", serif;
+            {% else %}font-family: Georgia, serif;{% endif %}
+        }
+        .custom-primary { color: var(--primary-color); }
+        .custom-bg-primary { background-color: var(--primary-color); }
+        .custom-border-primary { border-color: var(--primary-color); }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
     <!-- Header / Hero -->
     <header class="relative bg-slate-900 text-white overflow-hidden">
-        {% if evento.cover_image %}
+        {% if site_data.cover_image %}
+            <div class="absolute inset-0 z-0 opacity-40 bg-cover bg-center" style="background-image: url('{{ site_data.cover_image.url }}');"></div>
+        {% elif evento.cover_image %}
             <div class="absolute inset-0 z-0 opacity-40 bg-cover bg-center" style="background-image: url('{{ evento.cover_image.url }}');"></div>
         {% endif %}
         <div class="relative z-10 max-w-4xl mx-auto px-4 py-16 sm:py-24 text-center flex flex-col items-center space-y-6">
             <div>
-                <span class="text-rose-400 font-semibold text-sm tracking-widest uppercase mb-2 block">Estamos nos casando</span>
-                <h1 class="text-4xl sm:text-6xl font-serif font-bold mb-2">{{ evento.couple_names }}</h1>
-                <p class="text-lg sm:text-xl text-slate-200 font-light">{{ evento.title }}</p>
+                <span class="custom-primary font-semibold text-sm tracking-widest uppercase mb-2 block">Estamos nos casando</span>
+                <h1 class="text-4xl sm:text-6xl font-serif font-bold mb-2">{{ site_data.couple_names|default:evento.couple_names }}</h1>
+                <p class="text-lg sm:text-xl text-slate-200 font-light">{{ evento.title }} - {% if site_data.date %}{{ site_data.date|date:"d/m/Y" }}{% else %}{{ evento.date|date:"d/m/Y" }}{% endif %}</p>
             </div>
 
             <!-- Menu de Navegação Dinâmico das Páginas Ativas -->
