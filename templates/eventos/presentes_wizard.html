@@ -1,0 +1,133 @@
+{% extends 'eventos/painel_base.html' %}
+
+{% block page_title %}Assistente de Presentes{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8 space-y-6">
+    <!-- Barra de Progresso -->
+    <div class="space-y-2">
+        <div class="flex justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span>Passo {{ step }} de 4</span>
+            <span>{% if step == 1 %}Convidados{% elif step == 2 %}Valor Mínimo{% elif step == 3 %}Chave Pix{% else %}Categorias{% endif %}</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+            <div class="bg-rose-600 h-full transition-all duration-300 {% if step == 1 %}w-1/4{% elif step == 2 %}w-2/4{% elif step == 3 %}w-3/4{% else %}w-full{% endif %}"></div>
+        </div>
+    </div>
+
+    <!-- Mensagens -->
+    {% if messages %}
+        <div class="space-y-2">
+            {% for message in messages %}
+                <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        <input type="hidden" name="step_action" value="{{ step }}">
+
+        {% if step == 1 %}
+            <div class="space-y-4">
+                <div>
+                    <h2 class="text-xl font-serif font-bold text-slate-900">Quantos convidados são esperados?</h2>
+                    <p class="text-xs text-slate-500 mt-1">Isso nos ajuda a sugerir o tamanho ideal da lista de presentes.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Número aproximado de convidados (Opcional)</label>
+                    <input type="number" name="guest_count" value="{{ config_presentes.guest_count|default:'' }}" placeholder="Ex: 150" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+                </div>
+                <p class="text-[11px] text-slate-400">Dica: Você pode pular caso ainda não tenha definido.</p>
+            </div>
+        {% elif step == 2 %}
+            <div class="space-y-4">
+                <div>
+                    <h2 class="text-xl font-serif font-bold text-slate-900">Qual o valor mínimo por presente?</h2>
+                    <p class="text-xs text-slate-500 mt-1">Defina o piso para os itens da sua lista.</p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <label class="border rounded-xl p-3 text-center cursor-pointer hover:border-rose-600 transition {% if config_presentes.min_gift_price == 100 %}border-rose-600 bg-rose-50{% else %}border-slate-200{% endif %}">
+                        <input type="radio" name="min_gift_price" value="100" {% if config_presentes.min_gift_price == 100 %}checked{% endif %} class="sr-only">
+                        <span class="text-sm font-bold text-slate-900">R$ 100</span>
+                    </label>
+                    <label class="border rounded-xl p-3 text-center cursor-pointer hover:border-rose-600 transition {% if config_presentes.min_gift_price == 250 %}border-rose-600 bg-rose-50{% else %}border-slate-200{% endif %}">
+                        <input type="radio" name="min_gift_price" value="250" {% if config_presentes.min_gift_price == 250 %}checked{% endif %} class="sr-only">
+                        <span class="text-sm font-bold text-slate-900">R$ 250</span>
+                    </label>
+                    <label class="border rounded-xl p-3 text-center cursor-pointer hover:border-rose-600 transition {% if config_presentes.min_gift_price == 350 %}border-rose-600 bg-rose-50{% else %}border-slate-200{% endif %}">
+                        <input type="radio" name="min_gift_price" value="350" {% if config_presentes.min_gift_price == 350 %}checked{% endif %} class="sr-only">
+                        <span class="text-sm font-bold text-slate-900">R$ 350</span>
+                    </label>
+                    <label class="border rounded-xl p-3 text-center cursor-pointer hover:border-rose-600 transition">
+                        <input type="radio" name="min_gift_price" value="500" class="sr-only">
+                        <span class="text-sm font-bold text-slate-900">R$ 500+</span>
+                    </label>
+                </div>
+            </div>
+        {% elif step == 3 %}
+            <div class="space-y-4">
+                <div>
+                    <h2 class="text-xl font-serif font-bold text-slate-900">Sua Chave Pix para recebimento</h2>
+                    <p class="text-xs text-slate-500 mt-1">O dinheiro vai direto para você, sem taxas.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Tipo de Chave Pix</label>
+                    <select name="pix_key_type" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+                        <option value="CPF" {% if config_presentes.pix_key_type == 'CPF' %}selected{% endif %}>CPF</option>
+                        <option value="EMAIL" {% if config_presentes.pix_key_type == 'EMAIL' %}selected{% endif %}>E-mail</option>
+                        <option value="PHONE" {% if config_presentes.pix_key_type == 'PHONE' %}selected{% endif %}>Telefone</option>
+                        <option value="RANDOM" {% if config_presentes.pix_key_type == 'RANDOM' %}selected{% endif %}>Chave Aleatória</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Chave Pix</label>
+                    <input type="text" name="pix_key" value="{{ config_presentes.pix_key|default:'' }}" required placeholder="Digite sua chave Pix" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Nome do Recebedor</label>
+                    <input type="text" name="pix_receiver_name" value="{{ config_presentes.pix_receiver_name|default:'' }}" required placeholder="Nome completo" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Cidade</label>
+                    <input type="text" name="pix_city" value="{{ config_presentes.pix_city|default:'' }}" required placeholder="Cidade" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+                </div>
+            </div>
+        {% elif step == 4 %}
+            <div class="space-y-4">
+                <div>
+                    <h2 class="text-xl font-serif font-bold text-slate-900">Escolha as categorias sugeridas</h2>
+                    <p class="text-xs text-slate-500 mt-1">Selecione os conjuntos de presentes que deseja adicionar à sua lista.</p>
+                </div>
+                <div class="space-y-3">
+                    {% for cat in seed_catalog %}
+                        <label class="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-rose-600 bg-white cursor-pointer transition">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">{{ cat.icon }}</span>
+                                <div>
+                                    <h4 class="font-serif font-bold text-sm text-slate-900">{{ cat.category }}</h4>
+                                    <p class="text-xs text-slate-500">{{ cat.items|length }} itens sugeridos</p>
+                                </div>
+                            </div>
+                            <input type="checkbox" name="categories" value="{{ cat.category }}" checked class="rounded text-rose-600 focus:ring-rose-500 w-4 h-4">
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+            {% if step > 1 %}
+                <a href="?step={{ step|add:'-1' }}" class="text-xs font-medium text-slate-600 hover:text-slate-900">‹ Voltar</a>
+            {% else %}
+                <span></span>
+            {% endif %}
+            <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium py-2.5 px-6 rounded-xl transition shadow-sm">
+                {% if step < 4 %}Continuar ›{% else %}Finalizar e Criar Lista 🎉{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

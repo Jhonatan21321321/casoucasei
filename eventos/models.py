@@ -149,6 +149,9 @@ class CasouCaseiPresente(models.Model):
     evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='presentes', verbose_name="Evento")
     name = models.CharField(max_length=200, verbose_name="Nome do Presente")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Valor (R$)")
+    category = models.CharField(max_length=100, default='Outros', verbose_name="Categoria")
+    description = models.TextField(blank=True, null=True, verbose_name="Descrição")
+    is_active = models.BooleanField(default=True, verbose_name="Ativo")
     image = models.ImageField(upload_to='eventos/presentes/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto do Presente")
     pix_key_override = models.CharField(max_length=255, blank=True, null=True, verbose_name="Chave Pix Específica (Opcional)")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -157,6 +160,23 @@ class CasouCaseiPresente(models.Model):
 
     def __str__(self):
         return f"{self.name} - R$ {self.price} ({self.evento.title})"
+
+class ConfigPresentes(models.Model):
+    evento = models.OneToOneField(Evento, on_delete=models.CASCADE, related_name='config_presentes', verbose_name="Evento")
+    guest_count = models.IntegerField(blank=True, null=True, verbose_name="Quantidade de Convidados")
+    min_gift_price = models.DecimalField(max_digits=10, decimal_places=2, default=100.00, verbose_name="Valor Mínimo")
+    pix_key_type = models.CharField(max_length=50, blank=True, null=True, verbose_name="Tipo da Chave Pix")
+    pix_key = models.CharField(max_length=255, blank=True, null=True, verbose_name="Chave Pix")
+    pix_receiver_name = models.CharField(max_length=255, blank=True, null=True, verbose_name="Nome do Recebedor")
+    pix_city = models.CharField(max_length=100, blank=True, null=True, verbose_name="Cidade")
+    
+    sorting = models.CharField(max_length=50, default='price_asc', verbose_name="Ordenação")
+    filter_category = models.BooleanField(default=True, verbose_name="Filtro por Categoria")
+    show_purchased = models.BooleanField(default=True, verbose_name="Mostrar Comprados")
+    message_card = models.BooleanField(default=True, verbose_name="Cartão de Mensagem")
+
+    def __str__(self):
+        return f"ConfigPresentes de {self.evento.title}"
 
 class ContribuicaoPresenteQuerySet(models.QuerySet):
     def for_evento(self, evento):
