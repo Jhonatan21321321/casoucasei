@@ -351,6 +351,9 @@ def casal_conta_view(request, slug):
     if not check_evento_auth(request, evento):
         return redirect('casal_login_view', slug=slug)
 
+    if not request.user.is_authenticated:
+        return redirect('casal_login_view', slug=slug)
+
     profile, created = UserProfile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':

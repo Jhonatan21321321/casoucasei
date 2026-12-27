@@ -1,6 +1,7 @@
 from django.contrib.auth.hashers import make_password, check_password
 from django.db import models
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 
 def validate_image_file(file):
     max_size_mb = 5
@@ -10,6 +11,15 @@ def validate_image_file(file):
     ext = file.name.split('.')[-1].lower()
     if ext not in ['jpg', 'jpeg', 'png', 'webp']:
         raise ValidationError("Apenas imagens nos formatos JPG, PNG ou WEBP são permitidas.")
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(get_user_model(), on_delete=models.CASCADE, related_name='profile', verbose_name="Usuário")
+    phone = models.CharField(max_length=50, blank=True, null=True, verbose_name="Telefone")
+    bio = models.TextField(blank=True, null=True, verbose_name="Sobre")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Perfil de {self.user.email}"
 
 class Evento(models.Model):
     title = models.CharField(max_length=200, verbose_name="Título do Evento")
@@ -222,11 +232,3 @@ class BlocoPagina(models.Model):
 
     def __str__(self):
         return f"Bloco {self.tipo} - {self.pagina.title}"
-
-class UserProfile(models.Model):
-    user = models.OneToOneField('auth.User', on_delete=models.CASCADE, related_name='profile', verbose_name="Usuário")
-    phone = models.CharField(max_length=30, blank=True, null=True, verbose_name="Telefone")
-    bio = models.TextField(max_length=300, blank=True, null=True, verbose_name="Sobre você")
-
-    def __str__(self):
-        return f"Perfil de {self.user.email}"
