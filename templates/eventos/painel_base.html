@@ -49,19 +49,77 @@
                 <button onclick="toggleSidebar()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">✕</button>
             </div>
 
-            <nav class="space-y-1.5">
+            <!-- Menu Principal -->
+            <nav id="mainNav" class="space-y-1.5 {% if current_page == 'site' or current_page == 'site_submenu' %}hidden{% endif %}">
                 <a href="{% url 'casal_dashboard_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'inicio' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
                     <span>🏠</span> Início
                 </a>
-                <a href="{% url 'casal_site_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'site' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
-                    <span>✏️</span> Site
-                </a>
+                <button onclick="showSiteSubmenu()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition duration-200">
+                    <span class="flex items-center gap-3"><span>✏️</span> Site</span>
+                    <span class="text-slate-400">›</span>
+                </button>
                 <a href="{% url 'casal_presentes_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'presentes' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
                     <span>🎁</span> Presentes
                 </a>
                 <a href="{% url 'casal_convidados_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium {% if current_page == 'convidados' %}bg-rose-50 text-rose-600 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %} transition duration-200">
                     <span>📋</span> Confirmação de presença
                 </a>
+            </nav>
+
+            <!-- Submenu Site -->
+            <nav id="siteSubmenu" class="space-y-4 {% if current_page != 'site' and current_page != 'site_submenu' %}hidden{% endif %}">
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                    <button onclick="showMainMenu()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-sm" aria-label="Voltar ao menu">←</button>
+                    <div>
+                        <h3 class="font-serif font-bold text-sm text-slate-900">Site</h3>
+                        <p class="text-[11px] text-slate-400">Personalize e edite cada detalhe</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5 px-2">Personalização</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'casal_paginas_list_view' evento.slug %}" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition bg-rose-50 text-rose-600 font-semibold">
+                                <span>📄</span> Páginas
+                            </a>
+                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                                <span class="flex items-center gap-3"><span>🎨</span> Layout do site</span>
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                            </div>
+                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                                <span class="flex items-center gap-3"><span>🔠</span> Monograma</span>
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                            </div>
+                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                                <span class="flex items-center gap-3"><span>🔗</span> Endereço personalizado</span>
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5 px-2">Recursos</p>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                                <span class="flex items-center gap-3"><span>🖼️</span> Álbuns de fotos</span>
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                            </div>
+                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                                <span class="flex items-center gap-3"><span>💬</span> Mensagens</span>
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                            </div>
+                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                                <span class="flex items-center gap-3"><span>📊</span> Enquetes</span>
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                            </div>
+                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                                <span class="flex items-center gap-3"><span>🎵</span> Músicas</span>
+                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </nav>
         </div>
 
@@ -97,6 +155,16 @@
             const overlay = document.getElementById('sidebarOverlay');
             sidebar.classList.toggle('-translate-x-full');
             overlay.classList.toggle('hidden');
+        }
+
+        function showSiteSubmenu() {
+            document.getElementById('mainNav').classList.add('hidden');
+            document.getElementById('siteSubmenu').classList.remove('hidden');
+        }
+
+        function showMainMenu() {
+            document.getElementById('siteSubmenu').classList.add('hidden');
+            document.getElementById('mainNav').classList.remove('hidden');
         }
 
         function shareSite() {
