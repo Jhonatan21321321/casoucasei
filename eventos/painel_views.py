@@ -304,3 +304,44 @@ def casal_pagina_edit_view(request, slug, pagina_id):
     ctx = get_panel_context(evento, request, 'site')
     ctx.update({'pagina': pagina, 'blocos': blocos})
     return render(request, 'eventos/pagina_edit.html', ctx)
+
+def casal_paginas_reordenar_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return HttpResponse("Não autorizado", status=403)
+
+    if request.method == 'POST':
+        pagina_ids = request.POST.getlist('pagina_ids[]') or request.POST.getlist('pagina_ids')
+        if not pagina_ids:
+            pagina_ids_str = request.POST.get('pagina_ids', '')
+            if pagina_ids_str:
+                pagina_ids = [pid.strip() for pid in pagina_ids_str.split(',') if pid.strip()]
+
+        paginas_evento = {str(p.id): p for p in Pagina.objects.for_evento(evento)}
+        
+        valid_ids = []
+        for pid in pagina_ids:
+            pid_str = str(pid).strip()
+            if pid_str in paginas_evento:
+                valid_ids.append(paginas_evento[pid_str])
+
+        home_pag = Pagina.objects.for_evento(evento).filter(is_home=True).first()
+        if not home_pag:
+            home_pag = Pagina.objects.for_evento(evento).filter(slug='inicio').first()
+
+        if home_pag:
+            valid_ids = [p for p in valid_ids if p.id != home_pag.id]
+            valid_ids.insert(0, home_pag)
+
+        received_ids = {p.id for p in valid_ids}
+        for p in Pagina.objects.for_evento(evento):
+            if p.id not in received_ids:
+                valid_ids.append(p)
+
+        for idx, pag in enumerate(valid_ids):
+            pag.order = idx
+            pag.save()
+
+        return HttpResponse("OK", status=200)
+
+    return HttpResponse("Método não permitido", status=405)

@@ -3,7 +3,7 @@ from .views import evento_publico_view, evento_pagina_publica_view
 from .painel_views import (
     casal_login_view, casal_logout_view, casal_dashboard_view, 
     casal_convidados_csv_view, casal_mensagem_acao_view, casal_contribuicao_acao_view,
-    casal_site_view, casal_paginas_list_view, casal_pagina_edit_view,
+    casal_site_view, casal_paginas_list_view, casal_pagina_edit_view, casal_paginas_reordenar_view,
     casal_presentes_view, casal_convidados_view
 )
 
@@ -12,6 +12,7 @@ urlpatterns = [
     path('<slug:slug>/painel/logout/', casal_logout_view, name='casal_logout_view'),
     path('<slug:slug>/painel/site/', casal_site_view, name='casal_site_view'),
     path('<slug:slug>/painel/site/paginas/', casal_paginas_list_view, name='casal_paginas_list_view'),
+    path('<slug:slug>/painel/site/paginas/reordenar/', casal_paginas_reordenar_view, name='casal_paginas_reordenar_view'),
     path('<slug:slug>/painel/site/paginas/<int:pagina_id>/editar/', casal_pagina_edit_view, name='casal_pagina_edit_view'),
     path('<slug:slug>/painel/presentes/', casal_presentes_view, name='casal_presentes_view'),
     path('<slug:slug>/painel/convidados/', casal_convidados_view, name='casal_convidados_view'),
