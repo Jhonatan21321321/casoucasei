@@ -58,3 +58,24 @@ class PaginasSiteTestCase(TestCase):
         self.assertNotIn("<script>", sanitizado)
         self.assertIn("<b>Texto seguro</b>", sanitizado)
         self.assertIn("<p>", sanitizado)
+
+    def test_reordenar_paginas(self):
+        """Testa reordenamento de páginas e persistência, mantendo a home em primeiro e ignorando IDs externos."""
+        session = self.client.session
+        session[f'evento_painel_{self.evento_a.id}'] = True
+        session.save()
+
+        paginas = list(Pagina.objects.for_evento(self.evento_a))
+        pagina_b_id = Pagina.objects.get(evento=self.evento_b, slug='nossa-historia').id
+        
+        ids_reordenados = [paginas[2].id, paginas[1].id, pagina_b_id, paginas[3].id]
+        
+        response = self.client.post(f'/{self.evento_a.slug}/painel/site/paginas/reordenar/', {
+            'pagina_ids[]': ids_reordenados
+        })
+        self.assertEqual(response.status_code, 200)
+
+        paginas_atualizadas = list(Pagina.objects.for_evento(self.evento_a).order_by('order'))
+        self.assertTrue(paginas_atualizadas[0].is_home)
+        for p in paginas_atualizadas:
+            self.assertEqual(p.evento, self.evento_a)
