@@ -1,10 +1,11 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
-from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile
+from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente
 from convidados.models import Convidado
 from datetime import date
 import csv
+import html
 
 def check_evento_auth(request, evento):
     authorized = request.session.get(f'evento_painel_{evento.id}')
@@ -392,3 +393,108 @@ def casal_configuracoes_view(request, slug):
 
     ctx = get_panel_context(evento, request, 'configuracoes')
     return render(request, 'eventos/configuracoes.html', ctx)
+
+ALLOWED_FONTS = ['classic', 'modern', 'elegant', 'clean', 'romantic']
+ALLOWED_COLORS = ['#e11d48', '#d97706', '#059669', '#1e3a8a', '#475569', '#fb7185', '#0f172a', '#db2777', '#7c3aed']
+
+def sanitize_html(text):
+    if not text:
+        return ""
+    allowed_tags = ['p', 'b', 'strong', 'i', 'em', 'ul', 'ol', 'li', 'br']
+    escaped = html.escape(text)
+    for tag in allowed_tags:
+        escaped = escaped.replace(f'&lt;{tag}&gt;', f'<{tag}>').replace(f'&lt;/{tag}&gt;', f'</{tag}>')
+    return escaped
+
+def casal_layout_editor_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    config_layout, _ = ConfigLayout.objects.get_or_create(evento=evento)
+    if not config_layout.draft_couple_names:
+        config_layout.discard_draft()
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'salvar':
+            config_layout.publish_draft()
+            messages.success(request, 'Ajustes de layout salvos e publicados com sucesso!')
+            return redirect('casal_layout_editor_view', slug=slug)
+        elif action == 'descartar':
+            config_layout.discard_draft()
+            messages.success(request, 'Rascunho descartado com sucesso!')
+            return redirect('casal_layout_editor_view', slug=slug)
+        elif action == 'update_capa':
+            config_layout.draft_couple_names = request.POST.get('couple_names', evento.couple_names).strip()
+            date_str = request.POST.get('date', '').strip()
+            if date_str:
+                from datetime import datetime
+                try:
+                    config_layout.draft_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+                except ValueError:
+                    pass
+            if 'cover_image' in request.FILES:
+                config_layout.draft_cover_image = request.FILES['cover_image']
+            config_layout.has_draft = True
+            config_layout.save()
+            messages.success(request, 'Capa atualizada no rascunho.')
+            return redirect('casal_layout_editor_view', slug=slug)
+        elif action == 'update_aparencia':
+            font = request.POST.get('font', 'classic')
+            primary = request.POST.get('primary_color', '#e11d48')
+            secondary = request.POST.get('secondary_color', '#475569')
+
+            if font in ALLOWED_FONTS:
+                config_layout.draft_font = font
+            if primary in ALLOWED_COLORS:
+                config_layout.draft_primary_color = primary
+            if secondary in ALLOWED_COLORS:
+                config_layout.draft_secondary_color = secondary
+
+            config_layout.has_draft = True
+            config_layout.save()
+            messages.success(request, 'Aparência atualizada no rascunho.')
+            return redirect('casal_layout_editor_view', slug=slug)
+
+    ctx = get_panel_context(evento, request, 'site')
+    ctx.update({
+        'config_layout': config_layout,
+        'allowed_fonts': ALLOWED_FONTS,
+        'allowed_colors': ALLOWED_COLORS,
+    })
+    return render(request, 'eventos/layout_editor.html', ctx)
+
+def casal_layout_preview_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return HttpResponse("Prévia bloqueada para quem não é dono", status=403)
+
+    config_layout, _ = ConfigLayout.objects.get_or_create(evento=evento)
+    site_data = config_layout.get_preview_data()
+
+    if not evento.paginas.exists():
+        evento.create_default_pages()
+    paginas_ativas = Pagina.objects.for_evento(evento).filter(is_active=True).order_by('order')
+    home_page = paginas_ativas.filter(is_home=True).first()
+
+    galeria = evento.fotos_galeria.all()
+    mensagens_aprovadas = CasouCaseiMensagem.objects.for_evento(evento).filter(status='APROVADO').order_by('-created_at')
+    presentes = CasouCaseiPresente.objects.for_evento(evento).order_by('-created_at')
+
+    blocos = home_page.blocos.all() if home_page else []
+    for b in blocos:
+        if b.content:
+            b.sanitized_content = sanitize_html(b.content)
+
+    return render(request, 'eventos/site_casal.html', {
+        'evento': evento,
+        'site_data': site_data,
+        'is_preview': True,
+        'paginas_ativas': paginas_ativas,
+        'pagina_atual': home_page,
+        'blocos': blocos,
+        'galeria': galeria,
+        'mensagens': mensagens_aprovadas,
+        'presentes': presentes,
+    })

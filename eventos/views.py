@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import Http404
-from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina
+from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout
 import html
 
 def sanitize_html(text):
@@ -58,6 +58,9 @@ def handle_public_post(request, evento, slug):
 
 def evento_publico_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
+    config_layout, _ = ConfigLayout.objects.get_or_create(evento=evento)
+    site_data = config_layout.get_public_data()
+
     if not evento.paginas.exists():
         evento.create_default_pages()
     paginas_ativas = Pagina.objects.for_evento(evento).filter(is_active=True).order_by('order')
@@ -78,6 +81,7 @@ def evento_publico_view(request, slug):
 
     return render(request, 'eventos/site_casal.html', {
         'evento': evento,
+        'site_data': site_data,
         'paginas_ativas': paginas_ativas,
         'pagina_atual': home_page,
         'blocos': blocos,
@@ -88,6 +92,9 @@ def evento_publico_view(request, slug):
 
 def evento_pagina_publica_view(request, slug, page_slug):
     evento = get_object_or_404(Evento, slug=slug)
+    config_layout, _ = ConfigLayout.objects.get_or_create(evento=evento)
+    site_data = config_layout.get_public_data()
+
     if not evento.paginas.exists():
         evento.create_default_pages()
     paginas_ativas = Pagina.objects.for_evento(evento).filter(is_active=True).order_by('order')
@@ -111,6 +118,7 @@ def evento_pagina_publica_view(request, slug, page_slug):
 
     return render(request, 'eventos/site_casal.html', {
         'evento': evento,
+        'site_data': site_data,
         'paginas_ativas': paginas_ativas,
         'pagina_atual': pagina,
         'blocos': blocos,
