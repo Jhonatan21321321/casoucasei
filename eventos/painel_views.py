@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes, ConfigMensagens, ConviteDigital
+from eventos.templates_data import TEMPLATES_CASOUCASEI, get_template_by_slug
 from convidados.models import Convidado
 from datetime import date
 import csv
@@ -683,33 +684,20 @@ def casal_layout_editor_view(request, slug):
             return redirect('casal_layout_editor_view', slug=slug)
         elif action == 'update_template':
             tpl = request.POST.get('template', 'classico')
-            if tpl == 'rustico':
-                config_layout.draft_template = 'rustico'
-                config_layout.draft_font_couple = 'romantic'
-                config_layout.draft_font_titles = 'romantic'
-                config_layout.draft_font_menu = 'classic'
-                config_layout.draft_font_texts = 'clean'
-                config_layout.draft_primary_color = '#d97706'
-                config_layout.draft_secondary_color = '#78350f'
-            elif tpl == 'moderno':
-                config_layout.draft_template = 'moderno'
-                config_layout.draft_font_couple = 'modern'
-                config_layout.draft_font_titles = 'modern'
-                config_layout.draft_font_menu = 'modern'
-                config_layout.draft_font_texts = 'clean'
-                config_layout.draft_primary_color = '#1e3a8a'
-                config_layout.draft_secondary_color = '#0f172a'
+            ficha = get_template_by_slug(tpl)
+            if ficha:
+                config_layout.draft_template = ficha['slug']
+                config_layout.draft_font_couple = ficha.get('font_couple', 'classic')
+                config_layout.draft_font_titles = ficha.get('font_titles', 'classic')
+                config_layout.draft_font_menu = ficha.get('font_menu', 'classic')
+                config_layout.draft_font_texts = ficha.get('font_texts', 'clean')
+                config_layout.draft_primary_color = ficha.get('primary_color', '#e11d48')
+                config_layout.draft_secondary_color = ficha.get('secondary_color', '#475569')
+                config_layout.has_draft = True
+                config_layout.save()
+                messages.success(request, f"Template '{ficha['nome']}' aplicado ao rascunho com sucesso!")
             else:
-                config_layout.draft_template = 'classico'
-                config_layout.draft_font_couple = 'classic'
-                config_layout.draft_font_titles = 'classic'
-                config_layout.draft_font_menu = 'classic'
-                config_layout.draft_font_texts = 'clean'
-                config_layout.draft_primary_color = '#e11d48'
-                config_layout.draft_secondary_color = '#475569'
-            config_layout.has_draft = True
-            config_layout.save()
-            messages.success(request, 'Template aplicado ao rascunho.')
+                messages.error(request, "Template inválido selecionado.")
             return redirect('casal_layout_editor_view', slug=slug)
         elif action == 'update_fontes_avancadas':
             fc = request.POST.get('font_couple', 'classic')
@@ -743,11 +731,26 @@ def casal_layout_editor_view(request, slug):
             messages.success(request, 'Módulos atualizados no rascunho.')
             return redirect('casal_layout_editor_view', slug=slug)
 
+    # Filtros da Galeria de Templates
+    estilo_filter = request.GET.get('estilo', '')
+    cor_filter = request.GET.get('cor', '')
+    ordenar = request.GET.get('ordenar', '')
+
+    templates_lista = list(TEMPLATES_CASOUCASEI)
+    if estilo_filter:
+        templates_lista = [t for t in templates_lista if t['estilo_lower'] == estilo_filter.lower()]
+    if cor_filter:
+        templates_lista = [t for t in templates_lista if any(c.lower() == cor_filter.lower() for c in t['cores_principais'])]
+
     ctx = get_panel_context(evento, request, 'site')
     ctx.update({
         'config_layout': config_layout,
         'allowed_fonts': ALLOWED_FONTS,
         'allowed_colors': ALLOWED_COLORS,
+        'templates_lista': templates_lista,
+        'estilo_filter': estilo_filter,
+        'cor_filter': cor_filter,
+        'ordenar': ordenar,
     })
     return render(request, 'eventos/layout_editor.html', ctx)
 
