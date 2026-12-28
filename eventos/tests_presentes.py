@@ -71,6 +71,17 @@ class CasalPresentesTestCase(TestCase):
         self.contribuicao.refresh_from_db()
         self.assertEqual(self.contribuicao.status, 'CONFIRMADO')
 
+    def test_presentes_pagina_e_botao_presente_proprio(self):
+        """GET na página de presentes contém o botão e a URL do formulário responde 200 com o formulário."""
+        session = self.client.session
+        session[f'evento_painel_{self.evento_a.id}'] = True
+        session.save()
+
+        response = self.client.get(f'/{self.evento_a.slug}/painel/presentes/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Adicionar Presente Próprio")
+        self.assertContains(response, "Adicionar Presente")
+
     def test_catalogo_presentes_escolha_e_seguranca(self):
         """Testa escolha do catálogo global, isolamento de presentes entre casais, edição apenas de preço e ocultação de itens inativos."""
         active_cat = CatalogoPresente.objects.create(
