@@ -513,3 +513,101 @@ class ConfigLayout(models.Model):
         self.draft_modules = self.pub_modules
         self.has_draft = False
         self.save()
+
+from PIL import Image
+import io
+from django.core.files.base import ContentFile
+
+def process_album_image(uploaded_file):
+    max_size_mb = 10
+    if uploaded_file.size > max_size_mb * 1024 * 1024:
+        raise ValidationError(f"O tamanho máximo permitido para o arquivo é {max_size_mb}MB.")
+    
+    try:
+        img = Image.open(uploaded_file)
+        img.verify()
+    except Exception:
+        raise ValidationError("Arquivo de imagem inválido ou corrompido.")
+    
+    uploaded_file.seek(0)
+    img = Image.open(uploaded_file)
+    
+    if img.format not in ['JPEG', 'PNG', 'WEBP']:
+        raise ValidationError("Formato de imagem não suportado. Use JPG, PNG ou WEBP.")
+    
+    data = list(img.getdata())
+    clean_img = Image.new(img.mode, img.size)
+    clean_img.putdata(data)
+    
+    max_dim = 1600
+    if clean_img.width > max_dim or clean_img.height > max_dim:
+        clean_img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+    
+    output_format = 'JPEG'
+    ext = 'jpg'
+    if img.format == 'PNG':
+        output_format = 'PNG'
+        ext = 'png'
+    elif img.format == 'WEBP':
+        output_format = 'WEBP'
+        ext = 'webp'
+    elif clean_img.mode in ('RGBA', 'LA') or (clean_img.mode == 'P' and 'transparency' in clean_img.info):
+        output_format = 'JPEG'
+        clean_img = clean_img.convert('RGB')
+        ext = 'jpg'
+
+    buffer = io.BytesIO()
+    clean_img.save(buffer, format=output_format, quality=88, optimize=True)
+    buffer.seek(0)
+    
+    filename = f"album_{uploaded_file.name.rsplit('.', 1)[0]}.{ext}"
+    return ContentFile(buffer.read(), name=filename)
+
+class AlbumFotoQuerySet(models.QuerySet):
+    def for_evento(self, evento):
+        return self.filter(evento=evento)
+
+class AlbumFotoManager(models.Manager):
+    def get_queryset(self):
+        return AlbumFotoQuerySet(self.model, using=self._db)
+
+    def for_evento(self, evento):
+        return self.get_queryset().for_evento(evento)
+
+class AlbumFoto(models.Model):
+    ESTILO_EXIBICAO_CHOICES = [
+        ('grade', 'Grade'),
+        ('mosaico', 'Mosaico'),
+        ('carrossel', 'Carrossel'),
+    ]
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='albuns', verbose_name="Evento")
+    title = models.CharField(max_length=150, verbose_name="Título do Álbum")
+    description = models.TextField(blank=True, null=True, verbose_name="Descrição")
+    pagina_vinculada = models.ForeignKey(Pagina, on_delete=models.SET_NULL, null=True, blank=True, related_name='albuns_vinculados', verbose_name="Página Vinculada")
+    estilo_exibicao = models.CharField(max_length=20, choices=ESTILO_EXIBICAO_CHOICES, default='grade', verbose_name="Estilo de Exibição")
+    cover_foto = models.ForeignKey('FotoAlbum', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', verbose_name="Foto de Capa")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordem")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = AlbumFotoManager()
+
+    class Meta:
+        ordering = ['order', '-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.evento.title})"
+
+class FotoAlbum(models.Model):
+    album = models.ForeignKey(AlbumFoto, on_delete=models.CASCADE, related_name='fotos', verbose_name="Álbum")
+    image = models.ImageField(upload_to='eventos/albuns/', verbose_name="Imagem")
+    caption = models.CharField(max_length=255, blank=True, null=True, verbose_name="Legenda")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordem")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"Foto {self.id} de {self.album.title}"
+

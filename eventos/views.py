@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import Http404
-from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout, ConviteDigital
+from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout, ConviteDigital, AlbumFoto
 import html
 
 def sanitize_html(text):
@@ -79,6 +79,8 @@ def evento_publico_view(request, slug):
         if b.content:
             b.sanitized_content = sanitize_html(b.content)
 
+    albuns_vinculados = home_page.albuns_vinculados.all() if home_page else []
+
     return render(request, 'eventos/site_casal.html', {
         'evento': evento,
         'site_data': site_data,
@@ -88,6 +90,7 @@ def evento_publico_view(request, slug):
         'galeria': galeria,
         'mensagens': mensagens_aprovadas,
         'presentes': presentes,
+        'albuns_vinculados': albuns_vinculados,
     })
 
 def evento_pagina_publica_view(request, slug, page_slug):
@@ -116,6 +119,8 @@ def evento_pagina_publica_view(request, slug, page_slug):
         if b.content:
             b.sanitized_content = sanitize_html(b.content)
 
+    albuns_vinculados = pagina.albuns_vinculados.all()
+
     return render(request, 'eventos/site_casal.html', {
         'evento': evento,
         'site_data': site_data,
@@ -125,6 +130,7 @@ def evento_pagina_publica_view(request, slug, page_slug):
         'galeria': galeria,
         'mensagens': mensagens_aprovadas,
         'presentes': presentes,
+        'albuns_vinculados': albuns_vinculados,
     })
 
 def evento_convite_digital_publico_view(request, slug):

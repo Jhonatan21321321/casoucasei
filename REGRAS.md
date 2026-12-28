@@ -10,3 +10,4 @@
 - Presentes por Pix direto, sem taxa; o casal confirma cada contribuição.
 - O convite digital usa modelos prontos editáveis por campos; rascunho até 'Salvar ajustes'.
 - Templates são fichas de dados validadas no servidor; o casal escolhe em Personalizar layout.
+- Álbuns de fotos são gerenciados em Site > Álbuns, com validação rigorosa de imagens via Pillow e remoção de EXIF.
