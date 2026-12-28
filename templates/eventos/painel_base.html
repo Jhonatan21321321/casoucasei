@@ -119,10 +119,12 @@
                                 <span class="flex items-center gap-3"><span>🖼️</span> Álbuns de fotos</span>
                                 <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
                             </div>
-                            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
+                            <a href="{% url 'casal_mensagens_gerenciar_view' evento.slug %}" hx-get="{% url 'casal_mensagens_gerenciar_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition {% if current_page == 'mensagens_gerenciar' %}bg-rose-50 text-rose-600 font-semibold{% endif %}">
                                 <span class="flex items-center gap-3"><span>💬</span> Mensagens</span>
-                                <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
-                            </div>
+                                {% if pending_messages_count > 0 %}
+                                    <span class="bg-rose-100 text-rose-700 text-[10px] px-2 py-0.5 rounded-full font-bold">{{ pending_messages_count }}</span>
+                                {% endif %}
+                            </a>
                             <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
                                 <span class="flex items-center gap-3"><span>📊</span> Enquetes</span>
                                 <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>

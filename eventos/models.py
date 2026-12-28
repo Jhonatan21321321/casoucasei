@@ -121,6 +121,7 @@ class CasouCaseiMensagem(models.Model):
     STATUS_CHOICES = [
         ('PENDENTE', 'Pendente'),
         ('APROVADO', 'Aprovado'),
+        ('REMOVIDO', 'Removido'),
     ]
 
     evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='mensagens', verbose_name="Evento")
@@ -133,6 +134,14 @@ class CasouCaseiMensagem(models.Model):
 
     def __str__(self):
         return f"{self.author_name} - {self.evento.title} ({self.status})"
+
+class ConfigMensagens(models.Model):
+    evento = models.OneToOneField(Evento, on_delete=models.CASCADE, related_name='config_mensagens', verbose_name="Evento")
+    moderate_messages = models.BooleanField(default=True, verbose_name="Moderar antes de publicar")
+    show_messages_home = models.BooleanField(default=True, verbose_name="Exibir mensagens na página inicial")
+
+    def __str__(self):
+        return f"ConfigMensagens de {self.evento.title}"
 
 class PresenteQuerySet(models.QuerySet):
     def for_evento(self, evento):
