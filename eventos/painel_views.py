@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
-from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente
+from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes
 from convidados.models import Convidado
 from datetime import date
 import csv
@@ -179,6 +179,246 @@ def casal_mensagem_acao_view(request, slug, msg_id):
         
     return redirect('casal_dashboard_view', slug=slug)
 
+SEED_CATALOG = [
+    {
+        'category': 'Cozinha',
+        'icon': '🍳',
+        'items': [
+            {'name': 'Jogo de Panelas Inox', 'price': 350.00, 'description': 'Conjunto completo para o dia a dia.'},
+            {'name': 'Aparelho de Jantar 30 Peças', 'price': 280.00, 'description': 'Porcelana elegante para receber amigos.'},
+            {'name': 'Faqueiro Inox 24 Peças', 'price': 150.00, 'description': 'Talheres duráveis e sofisticados.'}
+        ]
+    },
+    {
+        'category': 'Eletrodomésticos',
+        'icon': '⚡',
+        'items': [
+            {'name': 'Liquidificador Turbo', 'price': 200.00, 'description': 'Alta potência para sucos e vitaminas.'},
+            {'name': 'Airfryer Sem Óleo', 'price': 450.00, 'description': 'Cozinha saudável e prática.'},
+            {'name': 'Cafeteira Elétrica', 'price': 250.00, 'description': 'Café fresquinho todas as manhãs.'}
+        ]
+    },
+    {
+        'category': 'Enxoval',
+        'icon': '🛏️',
+        'items': [
+            {'name': 'Jogo de Cama 400 Fios', 'price': 300.00, 'description': 'Conforto supremo para o casal.'},
+            {'name': 'Kit Toalhas de Banho', 'price': 180.00, 'description': 'Maciez e alta absorção.'},
+            {'name': 'Edredom Casal Queen', 'price': 250.00, 'description': 'Quentinho e aconchegante.'}
+        ]
+    },
+    {
+        'category': 'Casa',
+        'icon': '🏡',
+        'items': [
+            {'name': 'Kit Potes Herméticos', 'price': 120.00, 'description': 'Organização e conservação de alimentos.'},
+            {'name': 'Ferro de Passar a Vapor', 'price': 160.00, 'description': 'Roupas lisinhas sem esforço.'},
+            {'name': 'Aspirador de Pó Portátil', 'price': 300.00, 'description': 'Praticidade na limpeza rápida.'}
+        ]
+    },
+    {
+        'category': 'Lua de mel',
+        'icon': '✈️',
+        'items': [
+            {'name': 'Jantar Romântico na Lua de Mel', 'price': 350.00, 'description': 'Uma noite inesquecível para os noivos.'},
+            {'name': 'Passeio de Barco', 'price': 400.00, 'description': 'Aventura e paisagens incríveis.'},
+            {'name': 'Cota de Passagens Aéreas', 'price': 250.00, 'description': 'Ajude-nos a voar para o destino dos sonhos.'}
+        ]
+    },
+    {
+        'category': 'Dinheiro livre',
+        'icon': '🎁',
+        'items': [
+            {'name': 'Cota Livre de Apoio', 'price': 100.00, 'description': 'Contribuição com valor flexível.'},
+            {'name': 'Presente Surpresa dos Noivos', 'price': 150.00, 'description': 'Deixe a escolha por nossa conta!'}
+        ]
+    }
+]
+
+def validate_pix_key(pix_type, key):
+    key = key.strip()
+    if not key:
+        return False, "A chave Pix não pode estar vazia."
+    if pix_type == 'CPF':
+        digits = ''.join(filter(str.isdigit, key))
+        if len(digits) != 11:
+            return False, "CPF inválido. Deve conter 11 dígitos."
+    elif pix_type == 'EMAIL':
+        if '@' not in key or '.' not in key:
+            return False, "E-mail inválido."
+    elif pix_type == 'PHONE':
+        digits = ''.join(filter(str.isdigit, key))
+        if len(digits) < 10:
+            return False, "Telefone inválido."
+    return True, ""
+
+def casal_presentes_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    config_presentes, _ = ConfigPresentes.objects.get_or_create(evento=evento)
+    presentes = CasouCaseiPresente.objects.for_evento(evento)
+    contribuicoes = CasouCaseiContribuicaoPresente.objects.for_evento(evento).order_by('-created_at')
+    total_confirmado = sum(c.presente.price for c in contribuicoes if c.status == 'CONFIRMADO')
+
+    tab = request.GET.get('tab', 'presentes')
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'save_config':
+            config_presentes.sorting = request.POST.get('sorting', 'price_asc')
+            config_presentes.filter_category = bool(request.POST.get('filter_category'))
+            config_presentes.show_purchased = bool(request.POST.get('show_purchased'))
+            config_presentes.message_card = bool(request.POST.get('message_card'))
+            
+            pix_type = request.POST.get('pix_key_type', '').strip()
+            pix_key = request.POST.get('pix_key', '').strip()
+            if pix_key:
+                valid, err = validate_pix_key(pix_type, pix_key)
+                if not valid:
+                    messages.error(request, err)
+                    config_presentes.save()
+                    return redirect(f'/{evento.slug}/painel/presentes/?tab=config')
+            
+            config_presentes.pix_key_type = pix_type
+            config_presentes.pix_key = pix_key
+            config_presentes.pix_receiver_name = request.POST.get('pix_receiver_name', '').strip()
+            config_presentes.pix_city = request.POST.get('pix_city', '').strip()
+            evento.pix_key = pix_key
+            evento.pix_key_type = pix_type
+            evento.save()
+            config_presentes.save()
+            messages.success(request, 'Configurações de presentes atualizadas com sucesso!')
+            return redirect(f'/{evento.slug}/painel/presentes/?tab=config')
+        elif action == 'add_gift':
+            name = request.POST.get('name', '').strip()
+            price = request.POST.get('price', '0').strip()
+            category = request.POST.get('category', 'Outros').strip()
+            description = request.POST.get('description', '').strip()
+            image = request.FILES.get('image')
+            if name and price:
+                try:
+                    p_val = float(price)
+                    CasouCaseiPresente.objects.create(
+                        evento=evento,
+                        name=name,
+                        price=p_val,
+                        category=category,
+                        description=description,
+                        image=image
+                    )
+                    messages.success(request, 'Presente adicionado com sucesso!')
+                except ValueError:
+                    messages.error(request, 'Valor inválido.')
+            return redirect(f'/{evento.slug}/painel/presentes/?tab=presentes')
+
+    categories = {}
+    for p in presentes:
+        cat = p.category or 'Outros'
+        if cat not in categories:
+            categories[cat] = []
+        categories[cat].append(p)
+
+    ctx = get_panel_context(evento, request, 'presentes')
+    ctx.update({
+        'presentes': presentes,
+        'categories': categories,
+        'contribuicoes': contribuicoes,
+        'total_confirmado': total_confirmado,
+        'config_presentes': config_presentes,
+        'active_tab': tab,
+    })
+    return render(request, 'eventos/presentes.html', ctx)
+
+def casal_presentes_wizard_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    config_presentes, _ = ConfigPresentes.objects.get_or_create(evento=evento)
+    step = int(request.GET.get('step', 1))
+
+    if request.method == 'POST':
+        step_action = request.POST.get('step_action')
+        if step_action == '1':
+            guest_count = request.POST.get('guest_count')
+            if guest_count and guest_count.isdigit():
+                config_presentes.guest_count = int(guest_count)
+            config_presentes.save()
+            return redirect(f'/{evento.slug}/painel/presentes/wizard/?step=2')
+        elif step_action == '2':
+            min_price = request.POST.get('min_gift_price', '100')
+            try:
+                config_presentes.min_gift_price = float(min_price)
+            except ValueError:
+                pass
+            config_presentes.save()
+            return redirect(f'/{evento.slug}/painel/presentes/wizard/?step=3')
+        elif step_action == '3':
+            pix_type = request.POST.get('pix_key_type', '').strip()
+            pix_key = request.POST.get('pix_key', '').strip()
+            receiver = request.POST.get('pix_receiver_name', '').strip()
+            city = request.POST.get('pix_city', '').strip()
+
+            if pix_key:
+                valid, err = validate_pix_key(pix_type, pix_key)
+                if not valid:
+                    messages.error(request, err)
+                    return redirect(f'/{evento.slug}/painel/presentes/wizard/?step=3')
+
+            config_presentes.pix_key_type = pix_type
+            config_presentes.pix_key = pix_key
+            config_presentes.pix_receiver_name = receiver
+            config_presentes.pix_city = city
+            evento.pix_key = pix_key
+            evento.pix_key_type = pix_type
+            evento.save()
+            config_presentes.save()
+            return redirect(f'/{evento.slug}/painel/presentes/wizard/?step=4')
+        elif step_action == '4':
+            selected_categories = request.POST.getlist('categories')
+            for cat_data in SEED_CATALOG:
+                if cat_data['category'] in selected_categories:
+                    for item in cat_data['items']:
+                        CasouCaseiPresente.objects.get_or_create(
+                            evento=evento,
+                            name=item['name'],
+                            defaults={
+                                'price': item['price'],
+                                'category': cat_data['category'],
+                                'description': item['description']
+                            }
+                        )
+            messages.success(request, 'Lista de presentes criada com sucesso!')
+            return redirect('casal_presentes_view', slug=slug)
+
+    return render(request, 'eventos/presentes_wizard.html', {
+        'evento': evento,
+        'config_presentes': config_presentes,
+        'step': step,
+        'seed_catalog': SEED_CATALOG,
+    })
+
+def casal_presentes_toggle_view(request, slug, presente_id):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+    presente = get_object_or_404(CasouCaseiPresente, id=presente_id, evento=evento)
+    presente.is_active = not presente.is_active
+    presente.save()
+    messages.success(request, f'Status do presente "{presente.name}" alterado.')
+    return redirect('casal_presentes_view', slug=slug)
+
+def casal_presentes_remove_view(request, slug, presente_id):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+    presente = get_object_or_404(CasouCaseiPresente, id=presente_id, evento=evento)
+    presente.delete()
+    messages.success(request, 'Presente removido com sucesso.')
+    return redirect('casal_presentes_view', slug=slug)
+
 def casal_contribuicao_acao_view(request, slug, contrib_id):
     evento = get_object_or_404(Evento, slug=slug)
     
@@ -192,7 +432,7 @@ def casal_contribuicao_acao_view(request, slug, contrib_id):
         contrib.status = 'CONFIRMADO'
         contrib.save()
         messages.success(request, 'Recebimento do presente confirmado com sucesso!')
-    elif acao == 'remover':
+    elif acao == 'remover' or acao == 'recusar':
         contrib.delete()
         messages.success(request, 'Contribuição removida com sucesso!')
         
