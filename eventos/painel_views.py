@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes
 from convidados.models import Convidado
 from datetime import date
@@ -705,6 +706,7 @@ def casal_layout_editor_view(request, slug):
     })
     return render(request, 'eventos/layout_editor.html', ctx)
 
+@xframe_options_sameorigin
 def casal_layout_preview_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     if not check_evento_auth(request, evento):

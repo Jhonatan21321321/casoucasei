@@ -31,7 +31,7 @@
 
                 <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
                     <!-- Editar -->
-                    <a href="{% url 'casal_pagina_edit_view' evento.slug p.id %}" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium py-1.5 px-3 rounded-lg transition duration-200">
+                    <a href="{% url 'casal_pagina_edit_view' evento.slug p.id %}" hx-boost="false" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium py-1.5 px-3 rounded-lg transition duration-200">
                         Editar
                     </a>
 
