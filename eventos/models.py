@@ -611,3 +611,78 @@ class FotoAlbum(models.Model):
     def __str__(self):
         return f"Foto {self.id} de {self.album.title}"
 
+class EnqueteQuerySet(models.QuerySet):
+    def for_evento(self, evento):
+        return self.filter(evento=evento)
+
+class EnqueteManager(models.Manager):
+    def get_queryset(self):
+        return EnqueteQuerySet(self.model, using=self._db)
+
+    def for_evento(self, evento):
+        return self.get_queryset().for_evento(evento)
+
+class Enquete(models.Model):
+    TIPO_CHOICES = [
+        ('unica', 'Uma opção'),
+        ('multipla', 'Várias opções'),
+    ]
+    MOSTRAR_RESULTADO_CHOICES = [
+        ('sempre', 'Sempre visível'),
+        ('apos_votar', 'Somente após votar'),
+        ('nunca', 'Oculto (Só encerrada)'),
+    ]
+
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='enquetes', verbose_name="Evento")
+    question = models.CharField(max_length=200, verbose_name="Pergunta")
+    tipo_resposta = models.CharField(max_length=20, choices=TIPO_CHOICES, default='unica', verbose_name="Tipo de Resposta")
+    mostrar_resultado = models.CharField(max_length=20, choices=MOSTRAR_RESULTADO_CHOICES, default='apos_votar', verbose_name="Mostrar Resultado")
+    is_aberta = models.BooleanField(default=True, verbose_name="Aberta para Votação")
+    pagina_vinculada = models.ForeignKey(Pagina, on_delete=models.SET_NULL, null=True, blank=True, related_name='enquetes_vinculadas', verbose_name="Página Vinculada")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordem")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = EnqueteManager()
+
+    class Meta:
+        ordering = ['order', '-created_at']
+
+    def __str__(self):
+        return f"{self.question} ({self.evento.title})"
+
+    def total_votos(self):
+        return VotoEnquete.objects.filter(enquete=self).count()
+
+class OpcaoEnquete(models.Model):
+    enquete = models.ForeignKey(Enquete, on_delete=models.CASCADE, related_name='opcoes', verbose_name="Enquete")
+    text = models.CharField(max_length=80, verbose_name="Opção")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordem")
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.text
+
+    def total_votos(self):
+        return self.votos.count()
+
+    def percentual(self):
+        total = self.enquete.total_votos()
+        if total == 0:
+            return 0
+        return round((self.total_votos() / total) * 100, 1)
+
+class VotoEnquete(models.Model):
+    enquete = models.ForeignKey(Enquete, on_delete=models.CASCADE, related_name='votos', verbose_name="Enquete")
+    opcao = models.ForeignKey(OpcaoEnquete, on_delete=models.CASCADE, related_name='votos', verbose_name="Opção")
+    voter_identifier = models.CharField(max_length=255, verbose_name="Identificador do Eleitor")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('enquete', 'voter_identifier')
+
+    def __str__(self):
+        return f"Voto em {self.enquete.question}"
+
+

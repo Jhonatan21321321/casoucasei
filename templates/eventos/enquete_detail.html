@@ -1,0 +1,121 @@
+{% extends 'eventos/painel_base.html' %}
+
+{% block page_title %}Enquete: {{ enquete.question }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-3">
+                <a href="{% url 'casal_enquetes_view' evento.slug %}" hx-get="{% url 'casal_enquetes_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                    ←
+                </a>
+                <div>
+                    <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Gerenciamento de Enquete</span>
+                    <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 mt-0.5">{{ enquete.question }}</h2>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <form method="POST" action="{% url 'casal_enquete_acao_view' evento.slug enquete.id %}" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="acao" value="toggle_aberta">
+                    <button type="submit" class="text-xs font-semibold py-2 px-4 rounded-xl transition {% if enquete.is_aberta %}bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100{% endif %}">
+                        {% if enquete.is_aberta %}Encerrar Enquete{% else %}Reabrir Enquete{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Resultados e Estatísticas -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-serif font-bold text-base text-slate-900">Resultados Atuais</h3>
+                <span class="bg-rose-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                    Total de votos: {{ enquete.total_votos }}
+                </span>
+            </div>
+
+            <div class="space-y-3">
+                {% for op in enquete.opcoes.all %}
+                    <div class="space-y-1 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between text-xs text-slate-800 font-medium">
+                            <span>{{ op.text }}</span>
+                            <span>{{ op.total_votos }} voto{{ op.total_votos|pluralize:"s" }} ({{ op.percentual }}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-rose-600 h-full rounded-full transition-all duration-500" style="width: {{ op.percentual }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Configurações e Vínculo -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="atualizar">
+                <h3 class="font-serif font-bold text-sm text-slate-900 pb-2 border-b border-slate-100">Configurações da Enquete</h3>
+                
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Pergunta</label>
+                    <input type="text" name="question" value="{{ enquete.question }}" required maxlength="200" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Tipo de resposta</label>
+                        <select name="tipo_resposta" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                            <option value="unica" {% if enquete.tipo_resposta == 'unica' %}selected{% endif %}>Uma opção</option>
+                            <option value="multipla" {% if enquete.tipo_resposta == 'multipla' %}selected{% endif %}>Várias opções</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Mostrar resultado</label>
+                        <select name="mostrar_resultado" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                            <option value="apos_votar" {% if enquete.mostrar_resultado == 'apos_votar' %}selected{% endif %}>Somente após votar</option>
+                            <option value="sempre" {% if enquete.mostrar_resultado == 'sempre' %}selected{% endif %}>Sempre visível</option>
+                            <option value="nunca" {% if enquete.mostrar_resultado == 'nunca' %}selected{% endif %}>Oculto (Só encerrada)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Vincular à Página do Site</label>
+                    <select name="pagina_id" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                        <option value="">-- Não vinculada (Oculta no site) --</option>
+                        {% for p in paginas %}
+                            <option value="{{ p.id }}" {% if enquete.pagina_vinculada == p %}selected{% endif %}>{{ p.title }} {% if p.is_home %}(Página Inicial){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-2.5 px-6 rounded-xl transition shadow-sm">Salvar alterações</button>
+            </form>
+
+            <div class="space-y-4">
+                <h3 class="font-serif font-bold text-sm text-slate-900 pb-2 border-b border-slate-100">Adicionar Opção</h3>
+                <form method="POST" class="space-y-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="adicionar_opcao">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Texto da opção (máx. 80 caracteres)</label>
+                        <input type="text" name="opcao_text" required maxlength="80" placeholder="Ex.: Sim, com certeza!" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                    </div>
+                    <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 px-6 rounded-xl transition shadow-sm">Adicionar opção</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
