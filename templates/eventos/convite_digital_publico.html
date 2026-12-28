@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convite Digital - Casamento de {{ convite_data.couple_names }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-color: {{ convite_data.primary_color|default:'#e11d48' }};
+        }
+        body {
+            font-family: {% if convite_data.font == 'modern' %}ui-sans-serif, system-ui, sans-serif{% else %}Georgia, serif{% endif %};
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4 antialiased">
+    <div class="w-full max-w-sm aspect-[9/16] rounded-3xl shadow-2xl overflow-hidden flex flex-col justify-between p-8 text-center relative border-8 border-slate-800"
+         style="background-color: {{ convite_data.background_color }};">
+        
+        {% if convite_data.background_image %}
+            <div class="absolute inset-0 opacity-45 bg-cover bg-center" style="background-image: url('{{ convite_data.background_image.url }}');"></div>
+        {% endif %}
+
+        <div class="relative z-10 space-y-2">
+            <span class="text-xs uppercase tracking-widest font-semibold" style="color: {{ convite_data.primary_color }}">{{ convite_data.opening_text }}</span>
+            <h1 class="text-3xl sm:text-4xl font-serif font-bold text-slate-900">{{ convite_data.couple_names }}</h1>
+        </div>
+
+        <div class="relative z-10 space-y-4 my-auto">
+            <p class="text-sm font-semibold text-slate-800">{{ convite_data.date_time }}</p>
+            <p class="text-xs text-slate-700">{{ convite_data.location }}</p>
+            {% if convite_data.message %}
+                <p class="text-xs text-slate-600 italic max-w-xs mx-auto">"{{ convite_data.message }}"</p>
+            {% endif %}
+        </div>
+
+        <div class="relative z-10 space-y-2">
+            <a href="{% url 'evento_publico_view' evento.slug %}" class="block w-full text-white text-xs font-semibold py-3 px-4 rounded-xl shadow-md transition text-center" style="background-color: {{ convite_data.primary_color }}">
+                {{ convite_data.rsvp_button_text }}
+            </a>
+            <a href="{% url 'evento_publico_view' evento.slug %}" class="block w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium py-2.5 px-4 rounded-xl transition text-center">
+                {{ convite_data.gifts_button_text }}
+            </a>
+            <button onclick="shareWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium py-2 px-4 rounded-xl transition mt-2">
+                Compartilhar no WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function shareWhatsApp() {
+            const text = encodeURIComponent("Venha celebrar nosso casamento! Veja nosso convite digital em: " + window.location.href);
+            window.open("https://api.whatsapp.com/send?text=" + text, "_blank");
+        }
+    </script>
+</body>
+</html>

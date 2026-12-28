@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import Http404
-from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout
+from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout, ConviteDigital
 import html
 
 def sanitize_html(text):
@@ -125,4 +125,13 @@ def evento_pagina_publica_view(request, slug, page_slug):
         'galeria': galeria,
         'mensagens': mensagens_aprovadas,
         'presentes': presentes,
+    })
+
+def evento_convite_digital_publico_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    convite, _ = ConviteDigital.objects.get_or_create(evento=evento)
+    convite_data = convite.get_public_data()
+    return render(request, 'eventos/convite_digital_publico.html', {
+        'evento': evento,
+        'convite_data': convite_data,
     })
