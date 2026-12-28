@@ -7,8 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     {% load static %}
     <script src="{% static 'js/htmx.min.js' %}"></script>
+    <script src="{% static 'js/sortable.min.js' %}"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 h-screen flex flex-col antialiased overflow-hidden" x-data="{ section: 'main', viewMode: 'desktop', mobileTab: 'editor' }">
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col antialiased overflow-hidden">
     <!-- Barra de Topo -->
     <header class="bg-white border-b border-slate-200 px-4 py-3 flex justify-between items-center shadow-sm z-30 flex-shrink-0">
         <div class="flex items-center space-x-3">
@@ -82,6 +83,10 @@
                 <div class="space-y-2">
                     <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1">Aparência</p>
                     <div class="space-y-1">
+                        <button onclick="showSubView('subTemplate')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition border border-slate-100">
+                            <span class="flex items-center gap-2"><span>🏛️</span> Template atual</span>
+                            <span class="text-slate-400">›</span>
+                        </button>
                         <button onclick="showSubView('subFontes')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition border border-slate-100">
                             <span class="flex items-center gap-2"><span>🔠</span> Fontes</span>
                             <span class="text-slate-400">›</span>
@@ -90,28 +95,24 @@
                             <span class="flex items-center gap-2"><span>🎨</span> Cores</span>
                             <span class="text-slate-400">›</span>
                         </button>
+                        <button onclick="showSubView('subMenu')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition border border-slate-100">
+                            <span class="flex items-center gap-2"><span>☰</span> Menu</span>
+                            <span class="text-slate-400">›</span>
+                        </button>
+                        <button onclick="showSubView('subModulos')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition border border-slate-100">
+                            <span class="flex items-center gap-2"><span>🧩</span> Módulos da página inicial</span>
+                            <span class="text-slate-400">›</span>
+                        </button>
+                        <a href="{% url 'casal_paginas_list_view' evento.slug %}" hx-boost="false" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition border border-slate-100">
+                            <span class="flex items-center gap-2"><span>📄</span> Editar conteúdo da página</span>
+                            <span class="text-slate-400">›</span>
+                        </a>
                     </div>
                 </div>
 
                 <div class="space-y-2">
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1">Outros ajustes (Em breve)</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1">Avançado</p>
                     <div class="space-y-1">
-                        <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed border border-slate-100 bg-slate-50/50">
-                            <span>Template atual</span>
-                            <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
-                        </div>
-                        <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed border border-slate-100 bg-slate-50/50">
-                            <span>Menu</span>
-                            <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
-                        </div>
-                        <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed border border-slate-100 bg-slate-50/50">
-                            <span>Módulos da página inicial</span>
-                            <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
-                        </div>
-                        <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed border border-slate-100 bg-slate-50/50">
-                            <span>Editar conteúdo da página</span>
-                            <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
-                        </div>
                         <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed border border-slate-100 bg-slate-50/50">
                             <span>Personalizar CSS</span>
                             <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
@@ -120,7 +121,7 @@
                 </div>
             </div>
 
-            <!-- Subtelas (Capa Imagem) -->
+            <!-- Subtela: Imagem principal -->
             <div id="subCapaImagem" class="hidden space-y-4">
                 <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
                     <button onclick="showMainOptions()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-xs">‹ Voltar</button>
@@ -144,7 +145,7 @@
                 </form>
             </div>
 
-            <!-- Subtelas (Nomes e Data) -->
+            <!-- Subtela: Nomes e data -->
             <div id="subNomesData" class="hidden space-y-4">
                 <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
                     <button onclick="showMainOptions()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-xs">‹ Voltar</button>
@@ -165,37 +166,97 @@
                 </form>
             </div>
 
-            <!-- Subtelas (Fontes) -->
+            <!-- Subtela: Template atual -->
+            <div id="subTemplate" class="hidden space-y-4">
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                    <button onclick="showMainOptions()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-xs">‹ Voltar</button>
+                    <h3 class="font-serif font-bold text-sm text-slate-900">Template atual</h3>
+                </div>
+                <form method="POST" class="space-y-3" onsubmit="setTimeout(reloadPreview, 800)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_template">
+                    <div class="grid grid-cols-1 gap-3">
+                        <label class="border rounded-xl p-3 flex items-center justify-between cursor-pointer {% if config_layout.draft_template == 'rustico' %}border-rose-600 bg-rose-50/50{% else %}border-slate-200 hover:bg-slate-50{% endif %}">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="template" value="rustico" {% if config_layout.draft_template == 'rustico' %}checked{% endif %} class="text-rose-600">
+                                <div>
+                                    <h4 class="font-serif font-bold text-xs text-slate-900">Rústico</h4>
+                                    <p class="text-[11px] text-slate-500">Tons terrosos e fontes românticas</p>
+                                </div>
+                            </div>
+                            <span class="w-5 h-5 rounded-full bg-amber-600 border"></span>
+                        </label>
+                        <label class="border rounded-xl p-3 flex items-center justify-between cursor-pointer {% if config_layout.draft_template == 'classico' %}border-rose-600 bg-rose-50/50{% else %}border-slate-200 hover:bg-slate-50{% endif %}">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="template" value="classico" {% if config_layout.draft_template == 'classico' %}checked{% endif %} class="text-rose-600">
+                                <div>
+                                    <h4 class="font-serif font-bold text-xs text-slate-900">Clássico</h4>
+                                    <p class="text-[11px] text-slate-500">Elegante com vermelho romântico</p>
+                                </div>
+                            </div>
+                            <span class="w-5 h-5 rounded-full bg-rose-600 border"></span>
+                        </label>
+                        <label class="border rounded-xl p-3 flex items-center justify-between cursor-pointer {% if config_layout.draft_template == 'moderno' %}border-rose-600 bg-rose-50/50{% else %}border-slate-200 hover:bg-slate-50{% endif %}">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="template" value="moderno" {% if config_layout.draft_template == 'moderno' %}checked{% endif %} class="text-rose-600">
+                                <div>
+                                    <h4 class="font-serif font-bold text-xs text-slate-900">Moderno</h4>
+                                    <p class="text-[11px] text-slate-500">Minimalista com azul marinho</p>
+                                </div>
+                            </div>
+                            <span class="w-5 h-5 rounded-full bg-blue-900 border"></span>
+                        </label>
+                    </div>
+                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium py-2.5 rounded-xl transition shadow-sm">Aplicar Template</button>
+                </form>
+            </div>
+
+            <!-- Subtela: Fontes (4 campos) -->
             <div id="subFontes" class="hidden space-y-4">
                 <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
                     <button onclick="showMainOptions()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-xs">‹ Voltar</button>
                     <h3 class="font-serif font-bold text-sm text-slate-900">Fontes</h3>
                 </div>
-                <form method="POST" class="space-y-3" onsubmit="setTimeout(reloadPreview, 800)">
+                <form method="POST" class="space-y-4" onsubmit="setTimeout(reloadPreview, 800)">
                     {% csrf_token %}
-                    <input type="hidden" name="action" value="update_aparencia">
-                    <input type="hidden" name="primary_color" value="{{ config_layout.draft_primary_color }}">
-                    <input type="hidden" name="secondary_color" value="{{ config_layout.draft_secondary_color }}">
-                    
-                    <div class="space-y-2">
-                        {% for f in allowed_fonts %}
-                            <label class="flex items-center gap-3 p-3 rounded-xl border {% if config_layout.draft_font == f %}border-rose-600 bg-rose-50/50{% else %}border-slate-200 hover:bg-slate-50{% endif %} cursor-pointer transition">
-                                <input type="radio" name="font" value="{{ f }}" {% if config_layout.draft_font == f %}checked{% endif %} class="text-rose-600 focus:ring-rose-500">
-                                <span class="text-xs font-medium text-slate-800 capitalize">
-                                    {% if f == 'classic' %}Clássico Serifado (Georgia){% endif %}
-                                    {% if f == 'modern' %}Moderno Sem Serifa (Inter){% endif %}
-                                    {% if f == 'elegant' %}Elegante (Playfair){% endif %}
-                                    {% if f == 'clean' %}Limpo (System Sans){% endif %}
-                                    {% if f == 'romantic' %}Romântico (Baskerville){% endif %}
-                                </span>
-                            </label>
-                        {% endfor %}
+                    <input type="hidden" name="action" value="update_fontes_avancadas">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Nome do casal</label>
+                        <select name="font_couple" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                            {% for f in allowed_fonts %}
+                                <option value="{{ f }}" {% if config_layout.draft_font_couple == f %}selected{% endif %}>{{ f|capfirst }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
-                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium py-2.5 rounded-xl transition shadow-sm">Aplicar Fonte</button>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Títulos</label>
+                        <select name="font_titles" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                            {% for f in allowed_fonts %}
+                                <option value="{{ f }}" {% if config_layout.draft_font_titles == f %}selected{% endif %}>{{ f|capfirst }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Menu</label>
+                        <select name="font_menu" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                            {% for f in allowed_fonts %}
+                                <option value="{{ f }}" {% if config_layout.draft_font_menu == f %}selected{% endif %}>{{ f|capfirst }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Textos</label>
+                        <select name="font_texts" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                            {% for f in allowed_fonts %}
+                                <option value="{{ f }}" {% if config_layout.draft_font_texts == f %}selected{% endif %}>{{ f|capfirst }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium py-2.5 rounded-xl transition shadow-sm">Salvar Fontes</button>
                 </form>
             </div>
 
-            <!-- Subtelas (Cores) -->
+            <!-- Subtela: Cores -->
             <div id="subCores" class="hidden space-y-4">
                 <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
                     <button onclick="showMainOptions()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-xs">‹ Voltar</button>
@@ -204,9 +265,6 @@
                 <form method="POST" class="space-y-4" onsubmit="setTimeout(reloadPreview, 800)">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="update_aparencia">
-                    <input type="hidden" name="font" value="{{ config_layout.draft_font }}">
-                    <input type="hidden" name="secondary_color" value="{{ config_layout.draft_secondary_color }}">
-
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-2">Cor Principal</label>
                         <div class="grid grid-cols-5 gap-2">
@@ -218,8 +276,44 @@
                             {% endfor %}
                         </div>
                     </div>
-
                     <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium py-2.5 rounded-xl transition shadow-sm">Aplicar Cores</button>
+                </form>
+            </div>
+
+            <!-- Subtela: Menu -->
+            <div id="subMenu" class="hidden space-y-4">
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                    <button onclick="showMainOptions()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-xs">‹ Voltar</button>
+                    <h3 class="font-serif font-bold text-sm text-slate-900">Menu</h3>
+                </div>
+                <form method="POST" class="space-y-4" onsubmit="setTimeout(reloadPreview, 800)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_menu">
+                    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer">
+                        <input type="checkbox" name="show_menu_label" {% if config_layout.draft_show_menu_label %}checked{% endif %} class="rounded text-rose-600 focus:ring-rose-500 w-4 h-4">
+                        <span class="text-xs font-medium text-slate-800">Exibir a palavra "Menu" ao lado do ícone (☰)</span>
+                    </label>
+                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium py-2.5 rounded-xl transition shadow-sm">Salvar Menu</button>
+                </form>
+            </div>
+
+            <!-- Subtela: Módulos da página inicial -->
+            <div id="subModulos" class="hidden space-y-4">
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+                    <button onclick="showMainOptions()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-xs">‹ Voltar</button>
+                    <h3 class="font-serif font-bold text-sm text-slate-900">Módulos da página inicial</h3>
+                </div>
+                <form method="POST" id="modulesForm" class="space-y-4" onsubmit="setTimeout(reloadPreview, 800)">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_modules">
+                    <input type="hidden" name="modules" id="modulesInput" value="{{ config_layout.draft_modules }}">
+                    <p class="text-[11px] text-slate-500">Arraste para reordenar os blocos da página inicial.</p>
+                    
+                    <div id="sortableModules" class="space-y-2">
+                        <!-- Items rendered via JS from config_layout.draft_modules -->
+                    </div>
+
+                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium py-2.5 rounded-xl transition shadow-sm">Salvar Módulos</button>
                 </form>
             </div>
         </div>
@@ -235,17 +329,64 @@
     <script>
         function showSubView(subId) {
             document.getElementById('mainOptions').classList.add('hidden');
-            ['subCapaImagem', 'subNomesData', 'subFontes', 'subCores'].forEach(id => {
+            ['subCapaImagem', 'subNomesData', 'subTemplate', 'subFontes', 'subCores', 'subMenu', 'subModulos'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
             });
             document.getElementById(subId).classList.remove('hidden');
+            if (subId === 'subModulos') {
+                initSortableModules();
+            }
         }
 
         function showMainOptions() {
-            ['subCapaImagem', 'subNomesData', 'subFontes', 'subCores'].forEach(id => {
+            ['subCapaImagem', 'subNomesData', 'subTemplate', 'subFontes', 'subCores', 'subMenu', 'subModulos'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
             });
             document.getElementById('mainOptions').classList.remove('hidden');
+        }
+
+        const allModuleLabels = {
+            'contagem': 'Contagem regressiva',
+            'boas_vindas': 'Texto de boas-vindas',
+            'foto_casal': 'Foto do casal',
+            'mural': 'Mensagens / mural',
+            'presentes': 'Presentes',
+            'confirmacao': 'Confirmar presença'
+        };
+
+        function initSortableModules() {
+            const container = document.getElementById('sortableModules');
+            const currentVal = document.getElementById('modulesInput').value || 'contagem,boas_vindas,foto_casal,mural,presentes,confirmacao';
+            const ids = currentVal.split(',').map(s => s.trim()).filter(Boolean);
+
+            container.innerHTML = '';
+            ids.forEach(id => {
+                const label = allModuleLabels[id] || id;
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl cursor-grab shadow-sm text-xs font-medium text-slate-700';
+                div.setAttribute('data-id', id);
+                div.innerHTML = `<span>☰ ${label}</span> <span class="text-slate-400 text-xs">Arraste</span>`;
+                container.appendChild(div);
+            });
+
+            if (window.sortableInstance) {
+                window.sortableInstance.destroy();
+            }
+
+            window.sortableInstance = new Sortable(container, {
+                animation: 150,
+                onEnd: function() {
+                    updateModulesInput();
+                }
+            });
+            updateModulesInput();
+        }
+
+        function updateModulesInput() {
+            const container = document.getElementById('sortableModules');
+            const items = container.querySelectorAll('[data-id]');
+            const ids = Array.from(items).map(item => item.getAttribute('data-id'));
+            document.getElementById('modulesInput').value = ids.join(',');
         }
 
         function setViewMode(mode) {
@@ -294,7 +435,6 @@
             }
         }
 
-        // On mobile init check screen width
         window.addEventListener('resize', () => {
             if (window.innerWidth >= 640) {
                 document.getElementById('editorPane').classList.remove('hidden');

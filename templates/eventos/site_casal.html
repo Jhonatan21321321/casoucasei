@@ -10,19 +10,18 @@
             --primary-color: {{ site_data.primary_color|default:'#e11d48' }};
             --secondary-color: {{ site_data.secondary_color|default:'#475569' }};
         }
-        body {
-            {% if site_data.font == 'modern' %}font-family: ui-sans-serif, system-ui, sans-serif;
-            {% elif site_data.font == 'elegant' %}font-family: "Playfair Display", Georgia, serif;
-            {% elif site_data.font == 'clean' %}font-family: system-ui, sans-serif;
-            {% elif site_data.font == 'romantic' %}font-family: "Baskerville", serif;
-            {% else %}font-family: Georgia, serif;{% endif %}
-        }
+        .font-couple { font-family: {% if site_data.font_couple == 'modern' %}ui-sans-serif, system-ui, sans-serif{% elif site_data.font_couple == 'elegant' %}"Playfair Display", Georgia, serif{% elif site_data.font_couple == 'clean' %}system-ui, sans-serif{% elif site_data.font_couple == 'romantic' %}"Baskerville", serif{% else %}Georgia, serif{% endif %}; }
+        .font-titles { font-family: {% if site_data.font_titles == 'modern' %}ui-sans-serif, system-ui, sans-serif{% elif site_data.font_titles == 'elegant' %}"Playfair Display", Georgia, serif{% elif site_data.font_titles == 'clean' %}system-ui, sans-serif{% elif site_data.font_titles == 'romantic' %}"Baskerville", serif{% else %}Georgia, serif{% endif %}; }
+        .font-menu { font-family: {% if site_data.font_menu == 'modern' %}ui-sans-serif, system-ui, sans-serif{% elif site_data.font_menu == 'elegant' %}"Playfair Display", Georgia, serif{% elif site_data.font_menu == 'clean' %}system-ui, sans-serif{% elif site_data.font_menu == 'romantic' %}"Baskerville", serif{% else %}Georgia, serif{% endif %}; }
+        .font-texts { font-family: {% if site_data.font_texts == 'modern' %}ui-sans-serif, system-ui, sans-serif{% elif site_data.font_texts == 'elegant' %}"Playfair Display", Georgia, serif{% elif site_data.font_texts == 'clean' %}system-ui, sans-serif{% elif site_data.font_texts == 'romantic' %}"Baskerville", serif{% else %}Georgia, serif{% endif %}; }
+
+        body { font-family: {% if site_data.font_texts == 'modern' %}ui-sans-serif, system-ui, sans-serif{% else %}Georgia, serif{% endif %}; }
         .custom-primary { color: var(--primary-color); }
         .custom-bg-primary { background-color: var(--primary-color); }
         .custom-border-primary { border-color: var(--primary-color); }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="bg-slate-50 text-slate-800 antialiased font-texts">
     <!-- Header / Hero -->
     <header class="relative bg-slate-900 text-white overflow-hidden">
         {% if site_data.cover_image %}
@@ -32,17 +31,20 @@
         {% endif %}
         <div class="relative z-10 max-w-4xl mx-auto px-4 py-16 sm:py-24 text-center flex flex-col items-center space-y-6">
             <div>
-                <span class="custom-primary font-semibold text-sm tracking-widest uppercase mb-2 block">Estamos nos casando</span>
-                <h1 class="text-4xl sm:text-6xl font-serif font-bold mb-2">{{ site_data.couple_names|default:evento.couple_names }}</h1>
-                <p class="text-lg sm:text-xl text-slate-200 font-light">{{ evento.title }} - {% if site_data.date %}{{ site_data.date|date:"d/m/Y" }}{% else %}{{ evento.date|date:"d/m/Y" }}{% endif %}</p>
+                <span class="custom-primary font-semibold text-sm tracking-widest uppercase mb-2 block font-titles">Estamos nos casando</span>
+                <h1 class="text-4xl sm:text-6xl font-bold mb-2 font-couple">{{ site_data.couple_names|default:evento.couple_names }}</h1>
+                <p class="text-lg sm:text-xl text-slate-200 font-light font-titles">{{ evento.title }} - {% if site_data.date %}{{ site_data.date|date:"d/m/Y" }}{% else %}{{ evento.date|date:"d/m/Y" }}{% endif %}</p>
             </div>
 
             <!-- Menu de Navegação Dinâmico das Páginas Ativas -->
             {% if paginas_ativas %}
-                <nav class="flex flex-wrap justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-slate-300 pt-4 border-t border-slate-700/50 w-full">
+                <nav class="flex flex-wrap justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-slate-300 pt-4 border-t border-slate-700/50 w-full font-menu">
                     {% for p in paginas_ativas %}
-                        <a href="{% if p.is_home %}{% url 'evento_publico_view' evento.slug %}{% else %}{% url 'evento_pagina_publica_view' evento.slug p.slug %}{% endif %}" class="hover:text-white transition px-3 py-1.5 rounded-xl {% if pagina_atual.id == p.id %}bg-rose-600 text-white font-bold shadow-sm{% else %}bg-slate-800/60{% endif %}">
-                            {{ p.title }}
+                        <a href="{% if p.is_home %}{% url 'evento_publico_view' evento.slug %}{% else %}{% url 'evento_pagina_publica_view' evento.slug p.slug %}{% endif %}" class="hover:text-white transition px-3 py-1.5 rounded-xl {% if pagina_atual.id == p.id %}bg-rose-600 text-white font-bold shadow-sm{% else %}bg-slate-800/60{% endif %} flex items-center gap-1.5">
+                            <span>☰</span>
+                            {% if site_data.show_menu_label|default:True %}
+                                <span>{{ p.title }}</span>
+                            {% endif %}
                         </a>
                     {% endfor %}
                 </nav>
@@ -51,7 +53,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-3xl mx-auto px-4 py-12 space-y-12">
+    <main class="max-w-3xl mx-auto px-4 py-12 space-y-12 font-texts">
         <!-- Alertas -->
         {% if messages %}
             <div class="space-y-2">
@@ -87,7 +89,7 @@
         {% if pagina_atual.slug == 'mensagens' %}
             <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10 space-y-8">
                 <div class="text-center">
-                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900 mb-2">Mural de Recados</h2>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 font-titles">Mural de Recados</h2>
                     <p class="text-slate-600 text-sm">Deixe uma mensagem carinhosa para os noivos.</p>
                 </div>
 
@@ -110,7 +112,7 @@
                 </form>
 
                 <div class="space-y-4 pt-4 border-t border-slate-100">
-                    <h3 class="font-serif font-bold text-slate-900 text-lg">Recados Recebidos</h3>
+                    <h3 class="font-bold text-slate-900 text-lg font-titles">Recados Recebidos</h3>
                     {% if mensagens %}
                         <div class="space-y-4">
                             {% for m in mensagens %}
@@ -134,7 +136,7 @@
         {% if presentes %}
             <section class="space-y-6">
                 <div class="text-center">
-                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900 mb-2">Lista de Presentes</h2>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 font-titles">Lista de Presentes</h2>
                     <p class="text-slate-600 text-sm">Escolha um presente para contribuir via Pix com os noivos.</p>
                 </div>
 
@@ -148,7 +150,7 @@
                                     </div>
                                 {% endif %}
                                 <div class="p-6 space-y-2">
-                                    <h3 class="font-serif font-bold text-slate-900 text-lg">{{ p.name }}</h3>
+                                    <h3 class="font-bold text-slate-900 text-lg font-titles">{{ p.name }}</h3>
                                     <p class="text-rose-600 font-bold text-xl">R$ {{ p.price }}</p>
                                 </div>
                             </div>
@@ -168,7 +170,7 @@
     <div id="pixModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-6 text-left">
             <div class="flex justify-between items-center">
-                <h3 id="modalTitle" class="font-serif font-bold text-lg text-slate-900">Presentear com Pix</h3>
+                <h3 id="modalTitle" class="font-bold text-lg text-slate-900 font-titles">Presentear com Pix</h3>
                 <button onclick="closePixModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">×</button>
             </div>
 

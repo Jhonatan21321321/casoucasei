@@ -263,6 +263,13 @@ class ConfigLayout(models.Model):
     pub_font = models.CharField(max_length=50, default='classic')
     pub_primary_color = models.CharField(max_length=50, default='#e11d48')
     pub_secondary_color = models.CharField(max_length=50, default='#475569')
+    pub_template = models.CharField(max_length=50, default='classico')
+    pub_font_couple = models.CharField(max_length=50, default='classic')
+    pub_font_titles = models.CharField(max_length=50, default='classic')
+    pub_font_menu = models.CharField(max_length=50, default='classic')
+    pub_font_texts = models.CharField(max_length=50, default='classic')
+    pub_show_menu_label = models.BooleanField(default=True)
+    pub_modules = models.TextField(default='contagem,boas_vindas,foto_casal,mural,presentes,confirmacao')
 
     # Draft (Rascunho)
     draft_couple_names = models.CharField(max_length=255, blank=True, null=True)
@@ -271,8 +278,15 @@ class ConfigLayout(models.Model):
     draft_font = models.CharField(max_length=50, default='classic')
     draft_primary_color = models.CharField(max_length=50, default='#e11d48')
     draft_secondary_color = models.CharField(max_length=50, default='#475569')
-    has_draft = models.BooleanField(default=False)
+    draft_template = models.CharField(max_length=50, default='classico')
+    draft_font_couple = models.CharField(max_length=50, default='classic')
+    draft_font_titles = models.CharField(max_length=50, default='classic')
+    draft_font_menu = models.CharField(max_length=50, default='classic')
+    draft_font_texts = models.CharField(max_length=50, default='classic')
+    draft_show_menu_label = models.BooleanField(default=True)
+    draft_modules = models.TextField(default='contagem,boas_vindas,foto_casal,mural,presentes,confirmacao')
 
+    has_draft = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
@@ -302,6 +316,13 @@ class ConfigLayout(models.Model):
                 'font': self.draft_font,
                 'primary_color': self.draft_primary_color,
                 'secondary_color': self.draft_secondary_color,
+                'template': self.draft_template,
+                'font_couple': self.draft_font_couple,
+                'font_titles': self.draft_font_titles,
+                'font_menu': self.draft_font_menu,
+                'font_texts': self.draft_font_texts,
+                'show_menu_label': self.draft_show_menu_label,
+                'modules': self.draft_modules,
             }
         return self.get_public_data()
 
@@ -313,6 +334,13 @@ class ConfigLayout(models.Model):
             'font': self.pub_font,
             'primary_color': self.pub_primary_color,
             'secondary_color': self.pub_secondary_color,
+            'template': self.pub_template,
+            'font_couple': self.pub_font_couple,
+            'font_titles': self.pub_font_titles,
+            'font_menu': self.pub_font_menu,
+            'font_texts': self.pub_font_texts,
+            'show_menu_label': self.pub_show_menu_label,
+            'modules': self.pub_modules,
         }
 
     def publish_draft(self):
@@ -323,6 +351,13 @@ class ConfigLayout(models.Model):
         self.pub_font = self.draft_font
         self.pub_primary_color = self.draft_primary_color
         self.pub_secondary_color = self.draft_secondary_color
+        self.pub_template = self.draft_template
+        self.pub_font_couple = self.draft_font_couple
+        self.pub_font_titles = self.draft_font_titles
+        self.pub_font_menu = self.draft_font_menu
+        self.pub_font_texts = self.draft_font_texts
+        self.pub_show_menu_label = self.draft_show_menu_label
+        self.pub_modules = self.draft_modules
         
         self.evento.couple_names = self.pub_couple_names
         if self.pub_date:
@@ -341,5 +376,12 @@ class ConfigLayout(models.Model):
         self.draft_font = self.pub_font
         self.draft_primary_color = self.pub_primary_color
         self.draft_secondary_color = self.pub_secondary_color
+        self.draft_template = self.pub_template
+        self.draft_font_couple = self.pub_font_couple
+        self.draft_font_titles = self.pub_font_titles
+        self.draft_font_menu = self.pub_font_menu
+        self.draft_font_texts = self.pub_font_texts
+        self.draft_show_menu_label = self.pub_show_menu_label
+        self.draft_modules = self.pub_modules
         self.has_draft = False
         self.save()
