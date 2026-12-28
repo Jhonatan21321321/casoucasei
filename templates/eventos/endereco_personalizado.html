@@ -1,0 +1,89 @@
+{% extends 'eventos/painel_base.html' %}
+
+{% block page_title %}Endereço Personalizado{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8 space-y-6" x-data="{ novoSlug: '', verificarStatus: null, verificarMsg: '' }">
+        <div>
+            <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Configuração de URL</span>
+            <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 mt-1">Endereço Personalizado do Site</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Personalize o link de acesso ao seu site de casamento para compartilhar com os amigos e familiares.</p>
+        </div>
+
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Endereço Atual -->
+        <div class="bg-rose-50/50 border border-rose-100 p-5 rounded-2xl space-y-3">
+            <h4 class="font-serif font-bold text-xs text-slate-900 uppercase tracking-wider">Seu endereço atual</h4>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <p id="currentUrlText" class="text-sm font-mono font-semibold text-rose-700 bg-white px-3 py-2 rounded-xl border border-rose-200 w-full sm:w-auto break-all">
+                    {{ base_url }}/{% url 'evento_publico_view' evento.slug|slice:":-1" %}{{ evento.slug }}
+                </p>
+                <button onclick="copyCurrentUrl()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-2.5 px-5 rounded-xl transition shadow-sm whitespace-nowrap">
+                    Copiar endereço
+                </button>
+            </div>
+            <p class="text-xs text-slate-500">Trocas realizadas: <span class="font-semibold text-slate-900">{{ evento.trocas_endereco_count }} de 3</span> (Restam <span class="font-semibold text-rose-600">{{ trocas_restantes }}</span> trocas).</p>
+        </div>
+
+        {% if trocas_restantes > 0 %}
+            <!-- Formulário de Alteração -->
+            <div class="border border-slate-200 rounded-2xl p-6 space-y-5">
+                <h3 class="font-serif font-bold text-sm text-slate-900">Alterar endereço do site</h3>
+                
+                <form method="POST" class="space-y-4 max-w-xl">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="alterar">
+                    
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Novo endereço desejado</label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400 font-mono">casoucasei/.../</span>
+                            <input type="text" name="novo_slug" x-model="novoSlug" required placeholder="ex: ana-e-bruno" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white font-mono">
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">De 3 a 40 caracteres. Somente letras minúsculas, números e hífens. Não pode começar com número.</p>
+                    </div>
+
+                    {% if disponivel_msg %}
+                        <div class="p-3 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-medium">
+                            ✓ {{ disponivel_msg }}
+                        </div>
+                    {% endif %}
+                    {% if erro_msg %}
+                        <div class="p-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl text-xs font-medium">
+                            ✕ {{ erro_msg }}
+                        </div>
+                    {% endif %}
+
+                    <div class="flex items-center gap-3 pt-2">
+                        <button type="submit" onclick="return confirm('Seu novo endereço será alterado. O endereço antigo continuará redirecionando para o novo. Deseja confirmar?');" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 px-6 rounded-xl transition shadow-sm">
+                            Confirmar e alterar endereço
+                        </button>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <div class="p-4 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-xs font-medium">
+                Você atingiu o limite máximo de 3 trocas de endereço permitidas para este evento.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function copyCurrentUrl() {
+        const urlText = "{{ base_url }}/{{ evento.slug }}/";
+        navigator.clipboard.writeText(urlText);
+        alert('Endereço copiado com sucesso!');
+    }
+</script>
+{% endblock %}

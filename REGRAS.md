@@ -12,3 +12,4 @@
 - Templates são fichas de dados validadas no servidor; o casal escolhe em Personalizar layout.
 - Álbuns de fotos são gerenciados em Site > Álbuns, com validação rigorosa de imagens via Pillow e remoção de EXIF.
 - Enquetes: um voto por convidado, até 5 por evento, resultado exibido conforme escolha do casal.
+- O casal pode trocar o endereço do site até 3 vezes; endereços antigos redirecionam e ficam reservados.
