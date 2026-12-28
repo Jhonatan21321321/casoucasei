@@ -14,3 +14,4 @@
 - Enquetes: um voto por convidado, até 5 por evento, resultado exibido conforme escolha do casal.
 - O casal pode trocar o endereço do site até 3 vezes; endereços antigos redirecionam e ficam reservados.
 - Configurações do evento: evento privado com senha hash, moderação de mensagens, opções de presentes comprados e controle de privacidade/notificações.
+- Catálogo de presentes é global, gerenciado por mim no admin; cliente só edita o preço do item escolhido; foto só em presente próprio

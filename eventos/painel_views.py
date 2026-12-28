@@ -1,8 +1,9 @@
+from decimal import Decimal
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
 from django.views.decorators.clickjacking import xframe_options_sameorigin
-from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes, ConfigMensagens, ConviteDigital
+from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes, ConfigMensagens, ConviteDigital, CatalogoPresente
 from eventos.templates_data import TEMPLATES_CASOUCASEI, get_template_by_slug
 from convidados.models import Convidado
 from datetime import date
@@ -266,6 +267,15 @@ def casal_presentes_view(request, slug):
 
     tab = request.GET.get('tab', 'presentes')
 
+    catalogo_items = CatalogoPresente.objects.filter(is_active=True)
+    cat_catalogo = request.GET.get('cat_catalogo', '')
+    if cat_catalogo:
+        catalogo_items = catalogo_items.filter(category=cat_catalogo)
+    busca_catalogo = request.GET.get('busca_catalogo', '').strip()
+    if busca_catalogo:
+        catalogo_items = catalogo_items.filter(name__icontains=busca_catalogo)
+    catalogo_categories = CatalogoPresente.objects.filter(is_active=True).values_list('category', flat=True).distinct()
+
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'save_config':
@@ -301,7 +311,9 @@ def casal_presentes_view(request, slug):
             image = request.FILES.get('image')
             if name and price:
                 try:
-                    p_val = float(price)
+                    p_val = Decimal(price)
+                    if p_val < 0 or p_val > Decimal('1000000.00'):
+                        raise ValueError("Preço fora do limite.")
                     CasouCaseiPresente.objects.create(
                         evento=evento,
                         name=name,
@@ -311,8 +323,48 @@ def casal_presentes_view(request, slug):
                         image=image
                     )
                     messages.success(request, 'Presente adicionado com sucesso!')
-                except ValueError:
+                except (ValueError, decimal.InvalidOperation):
                     messages.error(request, 'Valor inválido.')
+            return redirect(f'/{evento.slug}/painel/presentes/?tab=presentes')
+        elif action == 'escolher_catalogo':
+            catalogo_id = request.POST.get('catalogo_id')
+            item = get_object_or_404(CatalogoPresente, id=catalogo_id, is_active=True)
+            CasouCaseiPresente.objects.create(
+                evento=evento,
+                catalogo_item=item,
+                name=item.name,
+                description=item.description,
+                price=item.suggested_price,
+                category=item.category,
+                image=item.image
+            )
+            messages.success(request, f'Item "{item.name}" adicionado à sua lista de presentes!')
+            return redirect(f'/{evento.slug}/painel/presentes/?tab=presentes')
+        elif action == 'editar_presente':
+            presente_id = request.POST.get('presente_id')
+            presente = get_object_or_404(CasouCaseiPresente, id=presente_id, evento=evento)
+            price_str = request.POST.get('price', '').strip()
+            try:
+                price_val = Decimal(price_str)
+                if price_val < 0 or price_val > Decimal('1000000.00'):
+                    raise ValueError("Preço fora do limite.")
+                
+                if presente.catalogo_item:
+                    # Item de catálogo: APENAS o preço é atualizado. Nome, descrição, imagem, categoria ignorados.
+                    presente.price = price_val
+                else:
+                    # Presente próprio: totalmente editável
+                    presente.name = request.POST.get('name', '').strip() or presente.name
+                    presente.description = request.POST.get('description', '').strip()
+                    presente.category = request.POST.get('category', 'Outros').strip()
+                    presente.price = price_val
+                    img = request.FILES.get('image')
+                    if img:
+                        presente.image = img
+                presente.save()
+                messages.success(request, 'Presente atualizado com sucesso!')
+            except (ValueError, decimal.InvalidOperation):
+                messages.error(request, 'Valor inválido para o preço.')
             return redirect(f'/{evento.slug}/painel/presentes/?tab=presentes')
 
     categories = {}
@@ -330,6 +382,10 @@ def casal_presentes_view(request, slug):
         'total_confirmado': total_confirmado,
         'config_presentes': config_presentes,
         'active_tab': tab,
+        'catalogo_items': catalogo_items,
+        'catalogo_categories': catalogo_categories,
+        'cat_catalogo': cat_catalogo,
+        'busca_catalogo': busca_catalogo,
     })
     return render(request, 'eventos/presentes.html', ctx)
 

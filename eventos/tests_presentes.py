@@ -1,11 +1,11 @@
 from django.test import TestCase
 from datetime import date
 from decimal import Decimal
-from eventos.models import Evento, CasouCaseiPresente, CasouCaseiContribuicaoPresente
+from eventos.models import Evento, CasouCaseiPresente, CasouCaseiContribuicaoPresente, CatalogoPresente
 
 class CasalPresentesTestCase(TestCase):
     def setUp(self):
-        self.evento = Evento.objects.create(
+        self.evento_a = Evento.objects.create(
             title="Casamento Ana e Bruno",
             slug="ana-e-bruno",
             couple_names="Ana & Bruno",
@@ -13,10 +13,18 @@ class CasalPresentesTestCase(TestCase):
             pix_key_type="CPF",
             date=date(2026, 10, 15)
         )
-        self.evento.set_password("senha123")
+        self.evento_a.set_password("senha123")
+
+        self.evento_b = Evento.objects.create(
+            title="Casamento Carla e Daniel",
+            slug="carla-daniel",
+            couple_names="Carla & Daniel",
+            date=date(2026, 11, 20)
+        )
+        self.evento_b.set_password("senha456")
 
         self.presente = CasouCaseiPresente.objects.create(
-            evento=self.evento,
+            evento=self.evento_a,
             name="Jantar Romântico",
             price=Decimal("150.00")
         )
@@ -30,20 +38,20 @@ class CasalPresentesTestCase(TestCase):
 
     def test_site_publico_exibe_presentes_e_chave_pix(self):
         """O site público exibe o presente e a chave Pix no modal."""
-        response = self.client.get(f'/{self.evento.slug}/')
+        response = self.client.get(f'/{self.evento_a.slug}/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Jantar Romântico")
         self.assertContains(response, "123.456.789-00")
 
     def test_convidado_sinaliza_pagamento(self):
         """O convidado pode sinalizar 'já paguei' em um presente."""
-        response = self.client.post(f'/{self.evento.slug}/', {
+        response = self.client.post(f'/{self.evento_a.slug}/', {
             'form_type': 'presente',
             'presente_id': self.presente.id,
             'contributor_name': 'Outro Convidado',
             'message': 'Parabéns!'
         })
-        self.assertRedirects(response, f'/{self.evento.slug}/')
+        self.assertRedirects(response, f'/{self.evento_a.slug}/')
         
         contrib = CasouCaseiContribuicaoPresente.objects.filter(contributor_name='Outro Convidado').first()
         self.assertIsNotNone(contrib)
@@ -52,13 +60,73 @@ class CasalPresentesTestCase(TestCase):
     def test_painel_casal_confirma_recebimento(self):
         """O casal pode confirmar o recebimento do presente no painel."""
         session = self.client.session
-        session[f'evento_painel_{self.evento.id}'] = True
+        session[f'evento_painel_{self.evento_a.id}'] = True
         session.save()
 
-        response = self.client.post(f'/{self.evento.slug}/painel/contribuicoes/{self.contribuicao.id}/acao/', {
+        response = self.client.post(f'/{self.evento_a.slug}/painel/contribuicoes/{self.contribuicao.id}/acao/', {
             'acao': 'confirmar'
         })
-        self.assertRedirects(response, f'/{self.evento.slug}/painel/presentes/')
+        self.assertRedirects(response, f'/{self.evento_a.slug}/painel/presentes/')
         
         self.contribuicao.refresh_from_db()
         self.assertEqual(self.contribuicao.status, 'CONFIRMADO')
+
+    def test_catalogo_presentes_escolha_e_seguranca(self):
+        """Testa escolha do catálogo global, isolamento de presentes entre casais, edição apenas de preço e ocultação de itens inativos."""
+        active_cat = CatalogoPresente.objects.create(
+            name="Airfryer Global",
+            description="Airfryer 4L",
+            suggested_price=Decimal("350.00"),
+            is_active=True
+        )
+        inactive_cat = CatalogoPresente.objects.create(
+            name="Geladeira Inativa",
+            suggested_price=Decimal("3000.00"),
+            is_active=False
+        )
+
+        session = self.client.session
+        session[f'evento_painel_{self.evento_a.id}'] = True
+        session.save()
+
+        # 1. Verificar que item ativo aparece e inativo não aparece no painel de presentes
+        response = self.client.get(f'/{self.evento_a.slug}/painel/presentes/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Airfryer Global")
+        self.assertNotContains(response, "Geladeira Inativa")
+
+        # 2. Escolher item do catálogo
+        response_escolha = self.client.post(f'/{self.evento_a.slug}/painel/presentes/', {
+            'action': 'escolher_catalogo',
+            'catalogo_id': active_cat.id
+        })
+        self.assertRedirects(response_escolha, f'/{self.evento_a.slug}/painel/presentes/?tab=presentes')
+
+        presente_escolhido = CasouCaseiPresente.objects.filter(evento=self.evento_a, catalogo_item=active_cat).first()
+        self.assertIsNotNone(presente_escolhido)
+        self.assertEqual(presente_escolhido.name, "Airfryer Global")
+        self.assertEqual(presente_escolhido.price, Decimal("350.00"))
+
+        # 3. Tentar editar o presente do catálogo alterando preço e tentando burlar nome
+        response_edit = self.client.post(f'/{self.evento_a.slug}/painel/presentes/', {
+            'action': 'editar_presente',
+            'presente_id': presente_escolhido.id,
+            'price': '400.00',
+            'name': 'Nome Tentado Modificar'
+        })
+        self.assertRedirects(response_edit, f'/{self.evento_a.slug}/painel/presentes/?tab=presentes')
+
+        presente_escolhido.refresh_from_db()
+        self.assertEqual(presente_escolhido.price, Decimal("400.00"))
+        # O nome DEVE permanecer o do catálogo (tentativa de alteração ignorada)
+        self.assertEqual(presente_escolhido.name, "Airfryer Global")
+
+        # 4. Isolamento de presentes entre eventos: Evento B não vê o presente "Jantar Romântico" do Evento A
+        session_b = self.client.session
+        session_b[f'evento_painel_{self.evento_a.id}'] = False
+        session_b[f'evento_painel_{self.evento_b.id}'] = True
+        session_b.save()
+
+        response_b = self.client.get(f'/{self.evento_b.slug}/painel/presentes/')
+        self.assertEqual(response_b.status_code, 200)
+        self.assertNotContains(response_b, "Jantar Romântico")
