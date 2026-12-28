@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     {% load static %}
     <script src="{% static 'js/htmx.min.js' %}"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         .htmx-request #htmx-indicator {
             display: block !important;
@@ -250,6 +251,12 @@
                 alert('Link do site copiado para a área de transferência!');
             }
         }
+
+        document.addEventListener('htmx:afterSwap', (evt) => {
+            if (window.Alpine) {
+                window.Alpine.initTree(evt.detail.elt);
+            }
+        });
     </script>
 </body>
 </html>
