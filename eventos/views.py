@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import Http404
-from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout, ConviteDigital, AlbumFoto
+from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout, ConviteDigital, AlbumFoto, Enquete, OpcaoEnquete, VotoEnquete
 import html
 
 def sanitize_html(text):
@@ -56,6 +56,30 @@ def handle_public_post(request, evento, slug):
             )
             messages.success(request, f'Obrigado por presentear! O pagamento de {presente.name} (R$ {presente.price}) foi sinalizado. Os noivos confirmarão em breve.')
 
+    elif form_type == 'voto_enquete':
+        enquete_id = request.POST.get('enquete_id')
+        opcao_id = request.POST.get('opcao_id')
+        
+        enquete = get_object_or_404(Enquete, id=enquete_id, evento=evento)
+        if not enquete.is_aberta:
+            messages.error(request, 'Esta enquete está encerrada.')
+            return
+
+        opcao = get_object_or_404(OpcaoEnquete, id=opcao_id, enquete=enquete)
+
+        import hashlib
+        client_ip = request.META.get('REMOTE_ADDR', 'unknown')
+        voter_id = request.get_signed_cookie(f'voter_enquete_{enquete.id}', default=None)
+        if not voter_id:
+            voter_id = hashlib.sha256(f"{client_ip}_{evento.id}_{enquete.id}".encode()).hexdigest()
+            request._set_voter_cookie = (f'voter_enquete_{enquete.id}', voter_id)
+
+        if VotoEnquete.objects.filter(enquete=enquete, voter_identifier=voter_id).exists():
+            messages.error(request, 'Você já votou nesta enquete!')
+        else:
+            VotoEnquete.objects.create(enquete=enquete, opcao=opcao, voter_identifier=voter_id)
+            messages.success(request, 'Voto computado com sucesso!')
+
 def evento_publico_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)
     config_layout, _ = ConfigLayout.objects.get_or_create(evento=evento)
@@ -80,8 +104,12 @@ def evento_publico_view(request, slug):
             b.sanitized_content = sanitize_html(b.content)
 
     albuns_vinculados = home_page.albuns_vinculados.all() if home_page else []
+    enquetes_vinculadas = home_page.enquetes_vinculadas.all() if home_page else []
+    for enq in enquetes_vinculadas:
+        voter_id = request.get_signed_cookie(f'voter_enquete_{enq.id}', default=None)
+        enq.ja_votou = bool(voter_id and VotoEnquete.objects.filter(enquete=enq, voter_identifier=voter_id).exists())
 
-    return render(request, 'eventos/site_casal.html', {
+    response = render(request, 'eventos/site_casal.html', {
         'evento': evento,
         'site_data': site_data,
         'paginas_ativas': paginas_ativas,
@@ -91,7 +119,12 @@ def evento_publico_view(request, slug):
         'mensagens': mensagens_aprovadas,
         'presentes': presentes,
         'albuns_vinculados': albuns_vinculados,
+        'enquetes_vinculadas': enquetes_vinculadas,
     })
+    if hasattr(request, '_set_voter_cookie'):
+        c_name, c_val = request._set_voter_cookie
+        response.set_signed_cookie(c_name, c_val, max_age=3600*24*365)
+    return response
 
 def evento_pagina_publica_view(request, slug, page_slug):
     evento = get_object_or_404(Evento, slug=slug)
@@ -120,8 +153,12 @@ def evento_pagina_publica_view(request, slug, page_slug):
             b.sanitized_content = sanitize_html(b.content)
 
     albuns_vinculados = pagina.albuns_vinculados.all()
+    enquetes_vinculadas = pagina.enquetes_vinculadas.all()
+    for enq in enquetes_vinculadas:
+        voter_id = request.get_signed_cookie(f'voter_enquete_{enq.id}', default=None)
+        enq.ja_votou = bool(voter_id and VotoEnquete.objects.filter(enquete=enq, voter_identifier=voter_id).exists())
 
-    return render(request, 'eventos/site_casal.html', {
+    response = render(request, 'eventos/site_casal.html', {
         'evento': evento,
         'site_data': site_data,
         'paginas_ativas': paginas_ativas,
@@ -131,7 +168,12 @@ def evento_pagina_publica_view(request, slug, page_slug):
         'mensagens': mensagens_aprovadas,
         'presentes': presentes,
         'albuns_vinculados': albuns_vinculados,
+        'enquetes_vinculadas': enquetes_vinculadas,
     })
+    if hasattr(request, '_set_voter_cookie'):
+        c_name, c_val = request._set_voter_cookie
+        response.set_signed_cookie(c_name, c_val, max_age=3600*24*365)
+    return response
 
 def evento_convite_digital_publico_view(request, slug):
     evento = get_object_or_404(Evento, slug=slug)

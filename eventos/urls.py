@@ -13,6 +13,9 @@ from .painel_views import (
 from .albuns_views import (
     casal_albuns_view, casal_album_detail_view, casal_album_foto_acao_view, casal_album_remover_view
 )
+from .enquetes_views import (
+    casal_enquetes_view, casal_enquete_detail_view, casal_enquete_acao_view
+)
 
 urlpatterns = [
     path('<slug:slug>/painel/login/', casal_login_view, name='casal_login_view'),
@@ -29,6 +32,9 @@ urlpatterns = [
     path('<slug:slug>/painel/site/albuns/<int:album_id>/', casal_album_detail_view, name='casal_album_detail_view'),
     path('<slug:slug>/painel/site/albuns/<int:album_id>/remover/', casal_album_remover_view, name='casal_album_remover_view'),
     path('<slug:slug>/painel/site/albuns/<int:album_id>/fotos/<int:foto_id>/acao/', casal_album_foto_acao_view, name='casal_album_foto_acao_view'),
+    path('<slug:slug>/painel/site/enquetes/', casal_enquetes_view, name='casal_enquetes_view'),
+    path('<slug:slug>/painel/site/enquetes/<int:enquete_id>/', casal_enquete_detail_view, name='casal_enquete_detail_view'),
+    path('<slug:slug>/painel/site/enquetes/<int:enquete_id>/acao/', casal_enquete_acao_view, name='casal_enquete_acao_view'),
     path('<slug:slug>/painel/site/mensagens/', casal_mensagens_gerenciar_view, name='casal_mensagens_gerenciar_view'),
     path('<slug:slug>/painel/site/mensagens/<int:msg_id>/acao/', casal_mensagem_gerenciar_acao_view, name='casal_mensagem_gerenciar_acao_view'),
     path('<slug:slug>/painel/presentes/', casal_presentes_view, name='casal_presentes_view'),

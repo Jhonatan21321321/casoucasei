@@ -151,6 +151,63 @@
             </div>
         {% endif %}
 
+        <!-- Enquetes Vinculadas a esta Página -->
+        {% if enquetes_vinculadas %}
+            <div class="space-y-8">
+                {% for enquete in enquetes_vinculadas %}
+                    <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10 space-y-6">
+                        <div class="text-center space-y-1">
+                            <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Enquete Interativa</span>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 font-titles">{{ enquete.question }}</h2>
+                            {% if not enquete.is_aberta %}
+                                <span class="inline-block bg-slate-100 text-slate-600 text-xs px-3 py-1 rounded-full font-medium mt-1">Enquete Encerrada</span>
+                            {% endif %}
+                        </div>
+
+                        {% if enquete.ja_votou or not enquete.is_aberta or enquete.mostrar_resultado == 'sempre' %}
+                            <!-- Mostrar Resultados -->
+                            <div class="space-y-3 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                                {% if enquete.ja_votou %}
+                                    <p class="text-xs font-semibold text-emerald-600 text-center mb-2">✓ Seu voto foi registrado com sucesso!</p>
+                                {% endif %}
+                                {% for op in enquete.opcoes.all %}
+                                    <div class="space-y-1 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+                                        <div class="flex justify-between text-xs text-slate-800 font-medium">
+                                            <span>{{ op.text }}</span>
+                                            <span>{{ op.total_votos }} voto{{ op.total_votos|pluralize:"s" }} ({{ op.percentual }}%)</span>
+                                        </div>
+                                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                            <div class="bg-rose-600 h-full rounded-full transition-all duration-500" style="width: {{ op.percentual }}%;"></div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <!-- Formulário de Votação (HTMX) -->
+                            <form method="POST" hx-post="" hx-target="closest section" hx-swap="outerHTML" class="space-y-4 max-w-md mx-auto bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                                {% csrf_token %}
+                                <input type="hidden" name="form_type" value="voto_enquete">
+                                <input type="hidden" name="enquete_id" value="{{ enquete.id }}">
+                                
+                                <div class="space-y-2">
+                                    {% for op in enquete.opcoes.all %}
+                                        <label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer hover:border-rose-300 transition text-xs font-medium text-slate-800">
+                                            <input type="radio" name="opcao_id" value="{{ op.id }}" required class="text-rose-600 focus:ring-rose-500">
+                                            <span>{{ op.text }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+
+                                <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-3 px-4 rounded-xl transition shadow-sm text-center">
+                                    Votar
+                                </button>
+                            </form>
+                        {% endif %}
+                    </section>
+                {% endfor %}
+            </div>
+        {% endif %}
+
         <!-- Seção de Mensagens se for a página de Mensagens -->
         {% if pagina_atual.slug == 'mensagens' %}
             <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-10 space-y-8">
