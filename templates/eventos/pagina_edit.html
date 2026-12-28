@@ -10,7 +10,7 @@
             <p class="text-xs text-slate-500 mt-1">Adicione e reordene blocos de conteúdo para esta página.</p>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{% url 'casal_paginas_list_view' evento.slug %}" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium py-2 px-4 rounded-xl transition duration-200">
+            <a href="{% url 'casal_paginas_list_view' evento.slug %}" hx-boost="false" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium py-2 px-4 rounded-xl transition duration-200">
                 Concluir
             </a>
         </div>

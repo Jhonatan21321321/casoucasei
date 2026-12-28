@@ -98,7 +98,7 @@
                             <a href="{% url 'casal_paginas_list_view' evento.slug %}" hx-get="{% url 'casal_paginas_list_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium bg-rose-50 text-rose-600 font-semibold transition">
                                 <span>📄</span> Páginas
                             </a>
-                            <a href="{% url 'casal_layout_editor_view' evento.slug %}" hx-get="{% url 'casal_layout_editor_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+                            <a href="{% url 'casal_layout_editor_view' evento.slug %}" hx-boost="false" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
                                 <span>🎨</span> Layout do site
                             </a>
                             <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
