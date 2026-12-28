@@ -274,8 +274,29 @@ class PresenteManager(models.Manager):
     def for_evento(self, evento):
         return self.get_queryset().for_evento(evento)
 
+
+class CatalogoPresente(models.Model):
+    name = models.CharField(max_length=200, verbose_name="Nome do Presente")
+    description = models.TextField(blank=True, null=True, verbose_name="Descrição")
+    category = models.CharField(max_length=100, default='Outros', verbose_name="Categoria")
+    suggested_price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Preço Sugerido (R$)")
+    image = models.ImageField(upload_to='catalogo/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto do Catálogo")
+    is_active = models.BooleanField(default=True, verbose_name="Ativo")
+    order = models.PositiveIntegerField(default=0, verbose_name="Ordem")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = "Item de Catálogo de Presentes"
+        verbose_name_plural = "Catálogo Global de Presentes"
+
+    def __str__(self):
+        return f"{self.name} - R$ {self.suggested_price}"
+
+
 class CasouCaseiPresente(models.Model):
     evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='presentes', verbose_name="Evento")
+    catalogo_item = models.ForeignKey(CatalogoPresente, on_delete=models.SET_NULL, null=True, blank=True, related_name='presentes_escolhidos', verbose_name="Item do Catálogo")
     name = models.CharField(max_length=200, verbose_name="Nome do Presente")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Valor (R$)")
     category = models.CharField(max_length=100, default='Outros', verbose_name="Categoria")

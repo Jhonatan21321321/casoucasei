@@ -1,7 +1,8 @@
 from django import forms
 from django.contrib import admin
 from django.contrib.auth.hashers import make_password
-from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente
+from django.utils.html import format_html
+from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, CatalogoPresente
 
 class EventoAdminForm(forms.ModelForm):
     senha_painel = forms.CharField(
@@ -49,6 +50,19 @@ class EventoAdmin(admin.ModelAdmin):
     search_fields = ('title', 'couple_names', 'slug', 'couple_email', 'couple_emails')
     fields = ('title', 'slug', 'couple_names', 'couple_email', 'couple_emails', 'senha_painel', 'pix_key', 'pix_key_type', 'date', 'time', 'location_name', 'location_address', 'google_maps_url', 'story', 'cover_image')
 
+@admin.register(CatalogoPresente)
+class CatalogoPresenteAdmin(admin.ModelAdmin):
+    list_display = ('image_thumbnail', 'name', 'category', 'suggested_price', 'is_active', 'order')
+    list_filter = ('is_active', 'category')
+    search_fields = ('name', 'category', 'description')
+    list_editable = ('is_active', 'order')
+
+    def image_thumbnail(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;" />', obj.image.url)
+        return "-"
+    image_thumbnail.short_description = "Foto"
+
 @admin.register(CasouCaseiMensagem)
 class CasouCaseiMensagemAdmin(admin.ModelAdmin):
     list_display = ('author_name', 'evento', 'status', 'created_at')
@@ -63,8 +77,8 @@ class CasouCaseiMensagemAdmin(admin.ModelAdmin):
 
 @admin.register(CasouCaseiPresente)
 class CasouCaseiPresenteAdmin(admin.ModelAdmin):
-    list_display = ('name', 'price', 'evento')
-    list_filter = ('evento',)
+    list_display = ('name', 'price', 'evento', 'catalogo_item')
+    list_filter = ('evento', 'catalogo_item')
     search_fields = ('name',)
 
 @admin.register(CasouCaseiContribuicaoPresente)
