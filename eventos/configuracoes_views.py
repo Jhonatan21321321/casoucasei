@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 from django.contrib.auth import logout
-from eventos.models import Evento, ConfigEvento
+from eventos.models import Evento, ConfigEvento, ColaboradorEvento
 from .painel_views import check_evento_auth, get_panel_context
 import html
 
@@ -73,10 +73,37 @@ def casal_configuracoes_sub_view(request, slug, secao):
                 messages.error(request, 'A mensagem deve ter no máximo 500 caracteres.')
 
         elif secao == 'contas':
-            couple_emails = request.POST.get('couple_emails', '').strip()
-            evento.couple_emails = couple_emails
-            evento.save()
-            messages.success(request, 'Contas vinculadas atualizadas com sucesso!')
+            # Verificar se usuário é criador
+            user_email = request.user.email if request.user.is_authenticated else ''
+            if not evento.is_creator(user_email):
+                from django.http import HttpResponseForbidden
+                return HttpResponseForbidden("Somente o criador do site pode adicionar ou remover contas.")
+            
+            action_conta = request.POST.get('action_conta', '')
+            if action_conta == 'vincular':
+                novo_email = request.POST.get('email', '').strip().lower()
+                if not novo_email or '@' not in novo_email:
+                    messages.error(request, 'E-mail inválido.')
+                elif evento.colaboradores.count() >= 3:
+                    messages.error(request, 'Limite máximo de 3 contas extras atingido.')
+                elif Evento.objects.filter(couple_email__iexact=novo_email).exists() or ColaboradorEvento.objects.filter(email__iexact=novo_email).exclude(evento=evento).exists():
+                    messages.error(request, 'Este e-mail já possui um evento cadastrado ou está vinculado a outro casamento (uma conta Google = um evento).')
+                elif evento.colaboradores.filter(email__iexact=novo_email).exists():
+                    messages.error(request, 'Este e-mail já está vinculado.')
+                else:
+                    ColaboradorEvento.objects.create(evento=evento, email=novo_email, created_by=request.user if request.user.is_authenticated else None)
+                    messages.success(request, 'Conta vinculada com sucesso!')
+            elif action_conta == 'remover':
+                colab_id = request.POST.get('colab_id')
+                colab = get_object_or_404(ColaboradorEvento, id=colab_id, evento=evento)
+                # Impedir remover o próprio criador
+                if evento.is_creator(colab.email):
+                    messages.error(request, 'Não é possível remover o criador do site.')
+                else:
+                    colab_email = colab.email
+                    colab.delete()
+                    # Encerrar sessões ativas daquele e-mail se possível ou limpar session
+                    messages.success(request, 'Conta removida com sucesso.')
 
         elif secao == 'privacidade':
             config.aparecer_buscas = bool(request.POST.get('aparecer_buscas'))
@@ -92,6 +119,10 @@ def casal_configuracoes_sub_view(request, slug, secao):
 
         elif secao == 'seguranca':
             if action == 'excluir_evento':
+                user_email = request.user.email if request.user.is_authenticated else ''
+                if not evento.is_creator(user_email):
+                    from django.http import HttpResponseForbidden
+                    return HttpResponseForbidden("Somente o criador do site pode excluir o evento.")
                 conf_slug = request.POST.get('confirm_slug', '').strip()
                 if conf_slug == evento.slug:
                     evento.delete()
@@ -138,11 +169,18 @@ def casal_configuracoes_sub_view(request, slug, secao):
                     'is_current': (s.session_key == request.session.session_key)
                 })
 
+    user_email = request.user.email if request.user.is_authenticated else ''
+    is_creator_val = evento.is_creator(user_email)
+    colaboradores_list = evento.colaboradores.all().order_by('created_at')
+
     ctx = get_panel_context(evento, request, 'configuracoes')
     ctx.update({
         'config': config,
         'secao': secao,
         'active_sessions': active_sessions,
+        'is_creator': is_creator_val,
+        'colaboradores': colaboradores_list,
+        'creator_email': evento.couple_email,
     })
 
     template_map = {

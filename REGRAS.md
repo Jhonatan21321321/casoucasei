@@ -15,3 +15,4 @@
 - O casal pode trocar o endereço do site até 3 vezes; endereços antigos redirecionam e ficam reservados.
 - Configurações do evento: evento privado com senha hash, moderação de mensagens, opções de presentes comprados e controle de privacidade/notificações.
 - Catálogo de presentes é global, gerenciado por mim no admin; cliente só edita o preço do item escolhido; foto só em presente próprio
+- Só o criador adiciona/remove contas Google colaboradoras (máx 3); colaborador edita tudo, menos contas e excluir evento.

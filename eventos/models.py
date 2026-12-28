@@ -1,5 +1,24 @@
+
+
+
 from django.contrib.auth.hashers import make_password, check_password
 from django.db import models
+
+
+class ColaboradorEvento(models.Model):
+    evento = models.ForeignKey('Evento', on_delete=models.CASCADE, related_name='colaboradores', verbose_name="Evento")
+    email = models.EmailField(verbose_name="E-mail do Colaborador")
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Criado por")
+
+    class Meta:
+        unique_together = ('evento', 'email')
+        verbose_name = "Colaborador do Evento"
+        verbose_name_plural = "Colaboradores do Evento"
+
+    def __str__(self):
+        return f"{self.email} ({self.evento.title})"
+
 from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 
@@ -20,6 +39,9 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return f"Perfil de {self.user.email}"
+
+
+
 
 class Evento(models.Model):
     title = models.CharField(max_length=200, verbose_name="Título do Evento")
@@ -57,10 +79,27 @@ class Evento(models.Model):
         email_lower = email.strip().lower()
         if self.couple_email and self.couple_email.strip().lower() == email_lower:
             return True
+        if self.colaboradores.filter(email=email_lower).exists():
+            return True
         if self.couple_emails:
-            # Separar por vírgula ou quebra de linha
             allowed = [e.strip().lower() for e in self.couple_emails.replace(',', '\n').split('\n') if e.strip()]
             if email_lower in allowed:
+                return True
+        return False
+
+    def is_creator(self, email):
+        if not email:
+            return False
+        email_lower = email.strip().lower()
+        if self.couple_email and self.couple_email.strip().lower() == email_lower:
+            return True
+        # Se couple_email não estiver preenchido, o primeiro colaborador ou o mais antigo é o criador
+        prim = self.colaboradores.order_by('created_at', 'id').first()
+        if prim and prim.email.strip().lower() == email_lower:
+            return True
+        if self.couple_emails:
+            allowed = [e.strip().lower() for e in self.couple_emails.replace(',', '\n').split('\n') if e.strip()]
+            if allowed and allowed[0] == email_lower:
                 return True
         return False
 
