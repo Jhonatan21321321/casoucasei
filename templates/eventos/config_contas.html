@@ -1,4 +1,5 @@
 {% extends 'eventos/painel_base.html' %}
+{% load email_filters %}
 
 {% block page_title %}Contas Vinculadas{% endblock %}
 
@@ -45,7 +46,7 @@
                             {{ evento.couple_names|slice:":2"|upper }}
                         </div>
                         <div>
-                            <p class="text-xs font-bold text-slate-900">{{ creator_email|default:evento.couple_email|default:"Criador Principal" }}</p>
+                            <p class="text-xs font-bold text-slate-900">{{ creator_email|default:evento.couple_email|default:"Criador Principal"|email_off }}</p>
                             <p class="text-[10px] text-slate-500">Dono original do site</p>
                         </div>
                     </div>
@@ -61,7 +62,7 @@
                                     {{ colab.email|slice:":2"|upper }}
                                 </div>
                                 <div>
-                                    <p class="text-xs font-bold text-slate-900">{{ colab.email }}</p>
+                                    <p class="text-xs font-bold text-slate-900">{{ colab.email|email_off }}</p>
                                     <p class="text-[10px] text-slate-500">Adicionado em {{ colab.created_at|date:"d/m/Y H:i" }}</p>
                                 </div>
                             </div>

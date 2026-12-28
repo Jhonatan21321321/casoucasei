@@ -47,3 +47,28 @@ class ColaboradoresTestCase(TestCase):
             'email': 'outro@example.com'
         })
         self.assertEqual(response.status_code, 403)
+
+    def test_config_contas_get_contains_button_and_modal(self):
+        self.client.force_login(self.user_creator)
+        session = self.client.session
+        session[f'evento_painel_{self.evento.id}'] = True
+        session.save()
+
+        response = self.client.get(f'/{self.evento.slug}/painel/configuracoes/contas/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Vincular conta')
+        self.assertContains(response, 'x-show="showVincularModal"')
+        self.assertContains(response, 'name="email"')
+
+    def test_creator_can_link_new_account(self):
+        self.client.force_login(self.user_creator)
+        session = self.client.session
+        session[f'evento_painel_{self.evento.id}'] = True
+        session.save()
+
+        response = self.client.post(f'/{self.evento.slug}/painel/configuracoes/contas/', {
+            'action_conta': 'vincular',
+            'email': 'novo.ajudante@example.com'
+        })
+        self.assertRedirects(response, f'/{self.evento.slug}/painel/configuracoes/contas/')
+        self.assertTrue(self.evento.colaboradores.filter(email='novo.ajudante@example.com').exists())
