@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
 from django.views.decorators.clickjacking import xframe_options_sameorigin
-from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes, ConfigMensagens
+from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes, ConfigMensagens, ConviteDigital
 from convidados.models import Convidado
 from datetime import date
 import csv
@@ -850,3 +850,79 @@ def casal_mensagem_gerenciar_acao_view(request, slug, msg_id):
         tab = 'removidas'
 
     return redirect(f'/{evento.slug}/painel/site/mensagens/?tab={tab}')
+
+ALLOWED_CONVITE_MODELS = ['minimal', 'rustico', 'classico']
+
+def casal_convite_digital_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    convite, _ = ConviteDigital.objects.get_or_create(evento=evento)
+    if not convite.draft_couple_names:
+        convite.discard_draft()
+
+    ctx = get_panel_context(evento, request, 'convites')
+    ctx.update({'convite': convite})
+    return render(request, 'eventos/convite_digital_hub.html', ctx)
+
+def casal_convite_digital_editor_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    convite, _ = ConviteDigital.objects.get_or_create(evento=evento)
+    
+    selected_model = request.GET.get('model')
+    if selected_model in ALLOWED_CONVITE_MODELS:
+        convite.draft_model_name = selected_model
+        convite.has_draft = True
+        convite.save()
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'salvar':
+            convite.publish_draft()
+            messages.success(request, 'Convite digital salvo e publicado com sucesso!')
+            return redirect('casal_convite_digital_view', slug=slug)
+        elif action == 'descartar':
+            convite.discard_draft()
+            messages.success(request, 'Rascunho descartado com sucesso!')
+            return redirect('casal_convite_digital_view', slug=slug)
+        elif action == 'update_fields':
+            m_name = request.POST.get('model_name', 'classico')
+            if m_name in ALLOWED_CONVITE_MODELS:
+                convite.draft_model_name = m_name
+            
+            convite.draft_couple_names = request.POST.get('couple_names', evento.couple_names).strip()
+            convite.draft_opening_text = request.POST.get('opening_text', '').strip()
+            convite.draft_location = request.POST.get('location', '').strip()
+            convite.draft_date_time = request.POST.get('date_time', '').strip()
+            convite.draft_message = request.POST.get('message', '').strip()
+            convite.draft_rsvp_button_text = request.POST.get('rsvp_button_text', 'Confirmar presença').strip()
+            convite.draft_gifts_button_text = request.POST.get('gifts_button_text', 'Lista de presentes').strip()
+            
+            if 'background_image' in request.FILES:
+                convite.draft_background_image = request.FILES['background_image']
+            
+            bg_col = request.POST.get('background_color', '#ffffff').strip()
+            if bg_col.startswith('#') and len(bg_col) <= 7:
+                convite.draft_background_color = bg_col
+
+            pri_col = request.POST.get('primary_color', '#e11d48').strip()
+            if pri_col.startswith('#') and len(pri_col) <= 7:
+                convite.draft_primary_color = pri_col
+
+            font = request.POST.get('font', 'classic')
+            if font in ALLOWED_FONTS:
+                convite.draft_font = font
+
+            convite.has_draft = True
+            convite.save()
+            messages.success(request, 'Rascunho atualizado com sucesso!')
+            return redirect('casal_convite_digital_editor_view', slug=slug)
+
+    return render(request, 'eventos/convite_digital_editor.html', {
+        'evento': evento,
+        'convite': convite,
+    })

@@ -148,12 +148,15 @@
                     </div>
                 </div>
                 <div class="space-y-1">
+                    <a href="{% url 'casal_convite_digital_view' evento.slug %}" hx-get="{% url 'casal_convite_digital_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-50 transition {% if current_page == 'convites' %}bg-rose-50 text-rose-600 font-semibold{% endif %}">
+                        <span>✉️</span> Convite digital
+                    </a>
                     <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
-                        <span class="flex items-center gap-3"><span>✉️</span> Convite digital</span>
+                        <span class="flex items-center gap-3"><span>📅</span> Save the date</span>
                         <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
                     </div>
                     <div class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 cursor-not-allowed">
-                        <span class="flex items-center gap-3"><span>📅</span> Save the date</span>
+                        <span class="flex items-center gap-3"><span>🏷️</span> Tags e papelarias</span>
                         <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-semibold">Em breve</span>
                     </div>
                 </div>

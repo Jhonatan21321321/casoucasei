@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import evento_publico_view, evento_pagina_publica_view
+from .views import evento_publico_view, evento_pagina_publica_view, evento_convite_digital_publico_view
 from .painel_views import (
     casal_login_view, casal_logout_view, casal_dashboard_view, 
     casal_convidados_csv_view, casal_mensagem_acao_view, casal_contribuicao_acao_view,
@@ -7,7 +7,8 @@ from .painel_views import (
     casal_presentes_view, casal_presentes_wizard_view, casal_presentes_toggle_view, casal_presentes_remove_view,
     casal_convidados_view, casal_conta_view, casal_configuracoes_view,
     casal_layout_editor_view, casal_layout_preview_view,
-    casal_mensagens_gerenciar_view, casal_mensagem_gerenciar_acao_view
+    casal_mensagens_gerenciar_view, casal_mensagem_gerenciar_acao_view,
+    casal_convite_digital_view, casal_convite_digital_editor_view
 )
 
 urlpatterns = [
@@ -19,6 +20,8 @@ urlpatterns = [
     path('<slug:slug>/painel/site/paginas/<int:pagina_id>/editar/', casal_pagina_edit_view, name='casal_pagina_edit_view'),
     path('<slug:slug>/painel/site/layout/', casal_layout_editor_view, name='casal_layout_editor_view'),
     path('<slug:slug>/painel/site/layout/preview/', casal_layout_preview_view, name='casal_layout_preview_view'),
+    path('<slug:slug>/painel/site/convite/', casal_convite_digital_view, name='casal_convite_digital_view'),
+    path('<slug:slug>/painel/site/convite/editor/', casal_convite_digital_editor_view, name='casal_convite_digital_editor_view'),
     path('<slug:slug>/painel/site/mensagens/', casal_mensagens_gerenciar_view, name='casal_mensagens_gerenciar_view'),
     path('<slug:slug>/painel/site/mensagens/<int:msg_id>/acao/', casal_mensagem_gerenciar_acao_view, name='casal_mensagem_gerenciar_acao_view'),
     path('<slug:slug>/painel/presentes/', casal_presentes_view, name='casal_presentes_view'),
@@ -33,5 +36,6 @@ urlpatterns = [
     path('<slug:slug>/painel/contribuicoes/<int:contrib_id>/acao/', casal_contribuicao_acao_view, name='casal_contribuicao_acao_view'),
     path('<slug:slug>/painel/', casal_dashboard_view, name='casal_dashboard_view'),
     path('<slug:slug>/pagina/<slug:page_slug>/', evento_pagina_publica_view, name='evento_pagina_publica_view'),
+    path('<slug:slug>/convite/', evento_convite_digital_publico_view, name='evento_convite_digital_publico_view'),
     path('<slug:slug>/', evento_publico_view, name='evento_publico_view'),
 ]

@@ -143,6 +143,125 @@ class ConfigMensagens(models.Model):
     def __str__(self):
         return f"ConfigMensagens de {self.evento.title}"
 
+class ConviteDigital(models.Model):
+    evento = models.OneToOneField(Evento, on_delete=models.CASCADE, related_name='convite_digital', verbose_name="Evento")
+    
+    # Published
+    pub_model_name = models.CharField(max_length=50, default='classico')
+    pub_couple_names = models.CharField(max_length=255, blank=True, null=True)
+    pub_opening_text = models.CharField(max_length=255, default='Convidam para a celebração do seu casamento')
+    pub_location = models.CharField(max_length=255, blank=True, null=True)
+    pub_date_time = models.CharField(max_length=255, blank=True, null=True)
+    pub_message = models.TextField(blank=True, null=True)
+    pub_rsvp_button_text = models.CharField(max_length=100, default='Confirmar presença')
+    pub_gifts_button_text = models.CharField(max_length=100, default='Lista de presentes')
+    pub_background_image = models.ImageField(upload_to='eventos/convite_digital/pub/', blank=True, null=True)
+    pub_background_color = models.CharField(max_length=50, default='#ffffff')
+    pub_font = models.CharField(max_length=50, default='classic')
+    pub_primary_color = models.CharField(max_length=50, default='#e11d48')
+
+    # Draft
+    draft_model_name = models.CharField(max_length=50, default='classico')
+    draft_couple_names = models.CharField(max_length=255, blank=True, null=True)
+    draft_opening_text = models.CharField(max_length=255, default='Convidam para a celebração do seu casamento')
+    draft_location = models.CharField(max_length=255, blank=True, null=True)
+    draft_date_time = models.CharField(max_length=255, blank=True, null=True)
+    draft_message = models.TextField(blank=True, null=True)
+    draft_rsvp_button_text = models.CharField(max_length=100, default='Confirmar presença')
+    draft_gifts_button_text = models.CharField(max_length=100, default='Lista de presentes')
+    draft_background_image = models.ImageField(upload_to='eventos/convite_digital/draft/', blank=True, null=True)
+    draft_background_color = models.CharField(max_length=50, default='#ffffff')
+    draft_font = models.CharField(max_length=50, default='classic')
+    draft_primary_color = models.CharField(max_length=50, default='#e11d48')
+    has_draft = models.BooleanField(default=False)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Convite Digital de {self.evento.title}"
+
+    @classmethod
+    def get_or_create_for_evento(cls, evento):
+        obj, created = cls.objects.get_or_create(
+            evento=evento,
+            defaults={
+                'pub_couple_names': evento.couple_names,
+                'pub_location': evento.location_name,
+                'pub_date_time': f"{evento.date.strftime('%d/%m/%Y')} {evento.time.strftime('%H:%M') if evento.time else ''}".strip(),
+                'draft_couple_names': evento.couple_names,
+                'draft_location': evento.location_name,
+                'draft_date_time': f"{evento.date.strftime('%d/%m/%Y')} {evento.time.strftime('%H:%M') if evento.time else ''}".strip(),
+            }
+        )
+        return obj
+
+    def get_preview_data(self):
+        if self.has_draft:
+            return {
+                'model_name': self.draft_model_name,
+                'couple_names': self.draft_couple_names or self.evento.couple_names,
+                'opening_text': self.draft_opening_text,
+                'location': self.draft_location or self.evento.location_name,
+                'date_time': self.draft_date_time,
+                'message': self.draft_message,
+                'rsvp_button_text': self.draft_rsvp_button_text,
+                'gifts_button_text': self.draft_gifts_button_text,
+                'background_image': self.draft_background_image or self.pub_background_image,
+                'background_color': self.draft_background_color,
+                'font': self.draft_font,
+                'primary_color': self.draft_primary_color,
+            }
+        return self.get_public_data()
+
+    def get_public_data(self):
+        return {
+            'model_name': self.pub_model_name,
+            'couple_names': self.pub_couple_names or self.evento.couple_names,
+            'opening_text': self.pub_opening_text,
+            'location': self.pub_location or self.evento.location_name,
+            'date_time': self.pub_date_time,
+            'message': self.pub_message,
+            'rsvp_button_text': self.pub_rsvp_button_text,
+            'gifts_button_text': self.pub_gifts_button_text,
+            'background_image': self.pub_background_image,
+            'background_color': self.pub_background_color,
+            'font': self.pub_font,
+            'primary_color': self.pub_primary_color,
+        }
+
+    def publish_draft(self):
+        self.pub_model_name = self.draft_model_name
+        self.pub_couple_names = self.draft_couple_names or self.evento.couple_names
+        self.pub_opening_text = self.draft_opening_text
+        self.pub_location = self.draft_location
+        self.pub_date_time = self.draft_date_time
+        self.pub_message = self.draft_message
+        self.pub_rsvp_button_text = self.draft_rsvp_button_text
+        self.pub_gifts_button_text = self.draft_gifts_button_text
+        if self.draft_background_image:
+            self.pub_background_image = self.draft_background_image
+        self.pub_background_color = self.draft_background_color
+        self.pub_font = self.draft_font
+        self.pub_primary_color = self.draft_primary_color
+        self.has_draft = False
+        self.save()
+
+    def discard_draft(self):
+        self.draft_model_name = self.pub_model_name
+        self.draft_couple_names = self.pub_couple_names or self.evento.couple_names
+        self.draft_opening_text = self.pub_opening_text
+        self.draft_location = self.pub_location
+        self.draft_date_time = self.pub_date_time
+        self.draft_message = self.pub_message
+        self.draft_rsvp_button_text = self.pub_rsvp_button_text
+        self.draft_gifts_button_text = self.pub_gifts_button_text
+        self.draft_background_image = self.pub_background_image
+        self.draft_background_color = self.pub_background_color
+        self.draft_font = self.pub_font
+        self.draft_primary_color = self.pub_primary_color
+        self.has_draft = False
+        self.save()
+
 class PresenteQuerySet(models.QuerySet):
     def for_evento(self, evento):
         return self.filter(evento=evento)
