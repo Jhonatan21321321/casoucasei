@@ -252,3 +252,94 @@ class BlocoPagina(models.Model):
 
     def __str__(self):
         return f"Bloco {self.tipo} - {self.pagina.title}"
+
+class ConfigLayout(models.Model):
+    evento = models.OneToOneField(Evento, on_delete=models.CASCADE, related_name='config_layout', verbose_name="Evento")
+    
+    # Published
+    pub_couple_names = models.CharField(max_length=255, blank=True, null=True)
+    pub_date = models.DateField(blank=True, null=True)
+    pub_cover_image = models.ImageField(upload_to='eventos/covers/pub/', blank=True, null=True)
+    pub_font = models.CharField(max_length=50, default='classic')
+    pub_primary_color = models.CharField(max_length=50, default='#e11d48')
+    pub_secondary_color = models.CharField(max_length=50, default='#475569')
+
+    # Draft (Rascunho)
+    draft_couple_names = models.CharField(max_length=255, blank=True, null=True)
+    draft_date = models.DateField(blank=True, null=True)
+    draft_cover_image = models.ImageField(upload_to='eventos/covers/draft/', blank=True, null=True)
+    draft_font = models.CharField(max_length=50, default='classic')
+    draft_primary_color = models.CharField(max_length=50, default='#e11d48')
+    draft_secondary_color = models.CharField(max_length=50, default='#475569')
+    has_draft = models.BooleanField(default=False)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"ConfigLayout de {self.evento.title}"
+
+    @classmethod
+    def get_or_create_for_evento(cls, evento):
+        obj, created = cls.objects.get_or_create(
+            evento=evento,
+            defaults={
+                'pub_couple_names': evento.couple_names,
+                'pub_date': evento.date,
+                'pub_cover_image': evento.cover_image,
+                'draft_couple_names': evento.couple_names,
+                'draft_date': evento.date,
+                'draft_cover_image': evento.cover_image,
+            }
+        )
+        return obj
+
+    def get_preview_data(self):
+        if self.has_draft:
+            return {
+                'couple_names': self.draft_couple_names or self.evento.couple_names,
+                'date': self.draft_date or self.evento.date,
+                'cover_image': self.draft_cover_image or self.evento.cover_image,
+                'font': self.draft_font,
+                'primary_color': self.draft_primary_color,
+                'secondary_color': self.draft_secondary_color,
+            }
+        return self.get_public_data()
+
+    def get_public_data(self):
+        return {
+            'couple_names': self.pub_couple_names or self.evento.couple_names,
+            'date': self.pub_date or self.evento.date,
+            'cover_image': self.pub_cover_image or self.evento.cover_image,
+            'font': self.pub_font,
+            'primary_color': self.pub_primary_color,
+            'secondary_color': self.pub_secondary_color,
+        }
+
+    def publish_draft(self):
+        self.pub_couple_names = self.draft_couple_names or self.evento.couple_names
+        self.pub_date = self.draft_date or self.evento.date
+        if self.draft_cover_image:
+            self.pub_cover_image = self.draft_cover_image
+        self.pub_font = self.draft_font
+        self.pub_primary_color = self.draft_primary_color
+        self.pub_secondary_color = self.draft_secondary_color
+        
+        self.evento.couple_names = self.pub_couple_names
+        if self.pub_date:
+            self.evento.date = self.pub_date
+        if self.pub_cover_image:
+            self.evento.cover_image = self.pub_cover_image
+        self.evento.save()
+
+        self.has_draft = False
+        self.save()
+
+    def discard_draft(self):
+        self.draft_couple_names = self.pub_couple_names or self.evento.couple_names
+        self.draft_date = self.pub_date or self.evento.date
+        self.draft_cover_image = self.pub_cover_image or self.evento.cover_image
+        self.draft_font = self.pub_font
+        self.draft_primary_color = self.pub_primary_color
+        self.draft_secondary_color = self.pub_secondary_color
+        self.has_draft = False
+        self.save()

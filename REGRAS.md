@@ -6,4 +6,5 @@
 - Uma conta Google = um casamento. O casamento só é criado ao fim do cadastro em passos. O e-mail do par ganha acesso ao mesmo casamento.
 - Mural: a mensagem entra Pendente; o casal aprova ou remove no painel.
 - Presentes: Pix direto; o convidado marca "já paguei"; o casal confirma. Não guardar dado bancário.
+- Ajustes de layout ficam em rascunho até 'Salvar ajustes'; só o casal dono vê a prévia.
 - Presentes por Pix direto, sem taxa; o casal confirma cada contribuição.

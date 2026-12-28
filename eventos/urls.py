@@ -5,7 +5,8 @@ from .painel_views import (
     casal_convidados_csv_view, casal_mensagem_acao_view, casal_contribuicao_acao_view,
     casal_site_view, casal_paginas_list_view, casal_pagina_edit_view, casal_paginas_reordenar_view,
     casal_presentes_view, casal_presentes_wizard_view, casal_presentes_toggle_view, casal_presentes_remove_view,
-    casal_convidados_view, casal_conta_view, casal_configuracoes_view
+    casal_convidados_view, casal_conta_view, casal_configuracoes_view,
+    casal_layout_editor_view, casal_layout_preview_view
 )
 
 urlpatterns = [
@@ -15,6 +16,8 @@ urlpatterns = [
     path('<slug:slug>/painel/site/paginas/', casal_paginas_list_view, name='casal_paginas_list_view'),
     path('<slug:slug>/painel/site/paginas/reordenar/', casal_paginas_reordenar_view, name='casal_paginas_reordenar_view'),
     path('<slug:slug>/painel/site/paginas/<int:pagina_id>/editar/', casal_pagina_edit_view, name='casal_pagina_edit_view'),
+    path('<slug:slug>/painel/site/layout/', casal_layout_editor_view, name='casal_layout_editor_view'),
+    path('<slug:slug>/painel/site/layout/preview/', casal_layout_preview_view, name='casal_layout_preview_view'),
     path('<slug:slug>/painel/presentes/', casal_presentes_view, name='casal_presentes_view'),
     path('<slug:slug>/painel/presentes/wizard/', casal_presentes_wizard_view, name='casal_presentes_wizard_view'),
     path('<slug:slug>/painel/presentes/<int:presente_id>/toggle/', casal_presentes_toggle_view, name='casal_presentes_toggle_view'),
