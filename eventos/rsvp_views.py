@@ -11,38 +11,59 @@ def casal_rsvp_hub_view(request, slug):
     if not check_evento_auth(request, evento):
         return redirect('casal_login_view', slug=slug)
 
-    config, _ = ConfigRSVP.objects.get_or_create(evento=evento)
+    config, _ = ConfigRSVP.objects.get_or_create(
+        evento=evento,
+        defaults={
+            'titulo_evento': evento.title,
+            'data_evento': evento.date,
+            'horario_evento': evento.time,
+        }
+    )
+    if not config.titulo_evento:
+        config.titulo_evento = evento.title
+    if not config.data_evento:
+        config.data_evento = evento.date
+    if not config.horario_evento:
+        config.horario_evento = evento.time
+
     paginas = Pagina.objects.for_evento(evento)
 
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'criar_rsvp':
             tipo = request.POST.get('tipo', 'aberta')
-            titulo = request.POST.get('titulo_evento', evento.title).strip()
+            titulo = request.POST.get('titulo_evento', '').strip() or evento.title
             data_str = request.POST.get('data_evento', '')
             horario_str = request.POST.get('horario_evento', '')
 
             config.tipo = tipo
-            config.titulo_evento = titulo or evento.title
+            config.titulo_evento = titulo
             if data_str:
                 from datetime import datetime
                 try:
                     config.data_evento = datetime.strptime(data_str, '%Y-%m-%d').date()
                 except ValueError:
-                    pass
+                    config.data_evento = evento.date
+            else:
+                config.data_evento = evento.date
+
             if horario_str:
                 from datetime import datetime
                 try:
                     config.horario_evento = datetime.strptime(horario_str, '%H:%M').time()
                 except ValueError:
-                    pass
+                    config.horario_evento = evento.time
+            else:
+                config.horario_evento = evento.time
+
             config.save()
             messages.success(request, 'Lista de confirmação criada/atualizada com sucesso!')
             return redirect('casal_rsvp_hub_view', slug=slug)
         elif action == 'editar_detalhes':
-            config.titulo_evento = request.POST.get('titulo_evento', config.titulo_evento).strip()
+            titulo = request.POST.get('titulo_evento', '').strip() or evento.title
             data_str = request.POST.get('data_evento', '')
             horario_str = request.POST.get('horario_evento', '')
+            config.titulo_evento = titulo
             if data_str:
                 from datetime import datetime
                 try:
@@ -59,13 +80,10 @@ def casal_rsvp_hub_view(request, slug):
             messages.success(request, 'Detalhes do evento atualizados!')
             return redirect('casal_rsvp_hub_view', slug=slug)
         elif action == 'vincular_pagina':
-            pagina_id = request.POST.get('pagina_ids')
-            if pagina_id:
-                config.pagina_vinculada = Pagina.objects.filter(id=pagina_id, evento=evento).first()
-            else:
-                config.pagina_vinculada = None
-            config.save()
-            messages.success(request, 'Página do site atualizada com o bloco RSVP!')
+            pagina_ids = request.POST.getlist('pagina_ids')
+            if hasattr(config, 'paginas_vinculadas'):
+                config.paginas_vinculadas.set(pagina_ids)
+            messages.success(request, 'Páginas do site atualizadas com o bloco RSVP!')
             return redirect('casal_rsvp_hub_view', slug=slug)
         elif action == 'remover_rsvp':
             config.delete()
@@ -92,17 +110,33 @@ def casal_rsvp_gerenciar_view(request, slug):
     if not check_evento_auth(request, evento):
         return redirect('casal_login_view', slug=slug)
 
-    config, _ = ConfigRSVP.objects.get_or_create(evento=evento)
+    config, _ = ConfigRSVP.objects.get_or_create(
+        evento=evento,
+        defaults={
+            'titulo_evento': evento.title,
+            'data_evento': evento.date,
+            'horario_evento': evento.time,
+        }
+    )
+    if not config.titulo_evento:
+        config.titulo_evento = evento.title
+    if not config.data_evento:
+        config.data_evento = evento.date
+    if not config.horario_evento:
+        config.horario_evento = evento.time
+
     respostas = RespostaRSVP.objects.filter(evento=evento)
     convidados = Convidado.objects.for_evento(evento)
 
+    active_tab = request.GET.get('tab', 'convidados')
+
     status_filter = request.GET.get('status', '')
-    if status_filter in ['CONFIRMADO', 'RECUSADO']:
+    if status_filter in ['PENDENTE', 'CONFIRMADO', 'RECUSADO']:
         respostas = respostas.filter(status=status_filter)
 
     busca = request.GET.get('busca', '').strip()
     if busca:
-        respostas = respostas.filter(nome_respondente__icontains=busca)
+        convidados = convidados.filter(name__icontains=busca)
 
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -114,27 +148,28 @@ def casal_rsvp_gerenciar_view(request, slug):
             if nome:
                 Convidado.objects.create(evento=evento, name=nome, email=email or None, phone=phone or None, plus_one_allowed=plus_one)
                 messages.success(request, 'Convidado adicionado com sucesso!')
-            return redirect('casal_rsvp_gerenciar_view', slug=slug)
+            return redirect(f"{request.path}?tab=convidados")
         elif action == 'importar_massa':
-            linhas = request.POST.get('nomes_massa', '').split('\n')
+            nomes_raw = request.POST.get('nomes_massa', '')
+            linhas = nomes_raw.splitlines()
             count = 0
             for l in linhas:
                 nome = l.strip()
                 if nome:
                     Convidado.objects.create(evento=evento, name=nome)
                     count += 1
-            messages.success(request, f'{count} convidados importados com sucesso!')
-            return redirect('casal_rsvp_gerenciar_view', slug=slug)
+            messages.success(request, f"{count} convidados importados com sucesso!")
+            return redirect(f"{request.path}?tab=convidados")
         elif action == 'remover_convidado':
             c_id = request.POST.get('convidado_id')
             Convidado.objects.filter(id=c_id, evento=evento).delete()
             messages.success(request, 'Convidado removido.')
-            return redirect('casal_rsvp_gerenciar_view', slug=slug)
+            return redirect(f"{request.path}?tab=convidados")
         elif action == 'toggle_tipo':
             config.tipo = 'reservada' if config.tipo == 'aberta' else 'aberta'
             config.save()
-            messages.success(request, f'Modo da lista alterado para: {config.get_tipo_display()}')
-            return redirect('casal_rsvp_gerenciar_view', slug=slug)
+            messages.success(request, f"Modo da lista alterado para: {config.get_tipo_display()}")
+            return redirect(f"{request.path}?tab=configuracoes")
         elif action == 'salvar_config':
             config.pedir_nome_acompanhantes = bool(request.POST.get('pedir_nome_acompanhantes'))
             config.faixa_etaria_ativo = bool(request.POST.get('faixa_etaria_ativo'))
@@ -142,16 +177,17 @@ def casal_rsvp_gerenciar_view(request, slug):
             config.notificar_casal_email = bool(request.POST.get('notificar_casal_email'))
             config.save()
             messages.success(request, 'Configurações de RSVP atualizadas!')
-            return redirect('casal_rsvp_gerenciar_view', slug=slug)
+            return redirect(f"{request.path}?tab=configuracoes")
 
-    total_confirmados = RespostaRSVP.objects.filter(evento=evento, status='CONFIRMADO').count()
-    total_pessoas = sum(r.num_acompanhantes + 1 for r in RespostaRSVP.objects.filter(evento=evento, status='CONFIRMADO'))
+    total_confirmados = convidados.filter(status='CONFIRMADO').count()
+    total_pessoas = sum(1 for c in convidados if c.status == 'CONFIRMADO')
 
     ctx = get_panel_context(evento, request, 'convidados')
     ctx.update({
         'config': config,
         'respostas': respostas,
         'convidados': convidados,
+        'active_tab': active_tab,
         'status_filter': status_filter,
         'busca': busca,
         'total_confirmados': total_confirmados,
@@ -170,7 +206,7 @@ def casal_rsvp_export_csv(request, slug):
     writer = csv.writer(response)
     writer.writerow(['Nome', 'Status', 'Acompanhantes', 'Mensagem', 'Data'])
 
-    for r in RespostaRSVP.objects.filter(evento=evento):
-        writer.writerow([r.nome_respondente, r.status, r.num_acompanhantes, r.mensagem or '', r.created_at.strftime('%d/%m/%Y %H:%M')])
+    for c in Convidado.objects.for_evento(evento):
+        writer.writerow([c.name, c.status, 0, '', c.updated_at.strftime('%d/%m/%Y %H:%M')])
 
     return response
