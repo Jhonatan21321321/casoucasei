@@ -763,6 +763,60 @@ class ConfigEvento(models.Model):
             return False
         return check_password(raw_password, self.senha_privada_hash)
 
+class ConfigRSVP(models.Model):
+    TIPO_CHOICES = [
+        ('aberta', 'Confirmação aberta'),
+        ('reservada', 'Confirmação reservada'),
+    ]
+
+    evento = models.OneToOneField(Evento, on_delete=models.CASCADE, related_name='config_rsvp', verbose_name="Evento")
+    tipo = models.CharField(max_length=20, choices=TIPO_CHOICES, default='aberta', verbose_name="Tipo de RSVP")
+    titulo_evento = models.CharField(max_length=200, blank=True, null=True, verbose_name="Título do Evento RSVP")
+    data_evento = models.DateField(blank=True, null=True, verbose_name="Data do Evento")
+    horario_evento = models.TimeField(blank=True, null=True, verbose_name="Horário")
+    fuso_horario = models.CharField(max_length=50, default='Brasília (GMT-3)', verbose_name="Fuso Horário")
+    pagina_vinculada = models.ForeignKey(Pagina, on_delete=models.SET_NULL, null=True, blank=True, related_name='rsvp_vinculado', verbose_name="Página Vinculada")
+    
+    # Acompanhantes & Faixa Etária
+    pedir_nome_acompanhantes = models.BooleanField(default=True, verbose_name="Pedir nome de cada acompanhante")
+    faixa_etaria_ativo = models.BooleanField(default=False, verbose_name="Grupos de faixa etária ativos")
+    limite_criancas = models.PositiveIntegerField(default=5, verbose_name="Limite de crianças")
+    
+    # Comunicação
+    divulgar_lista_presentes = models.BooleanField(default=True, verbose_name="Divulgar lista de presentes após confirmar")
+    notificar_casal_email = models.BooleanField(default=True, verbose_name="Notificar casal por e-mail")
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"ConfigRSVP de {self.evento.title}"
+
+    @classmethod
+    def get_or_create_for_evento(cls, evento):
+        obj, created = cls.objects.get_or_create(
+            evento=evento,
+            defaults={
+                'titulo_evento': evento.title,
+                'data_evento': evento.date,
+                'horario_evento': evento.time,
+            }
+        )
+        return obj
+
+class RespostaRSVP(models.Model):
+    convidado = models.ForeignKey('convidados.Convidado', on_delete=models.CASCADE, related_name='respostas', null=True, blank=True, verbose_name="Convidado")
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='respostas_rsvp', verbose_name="Evento")
+    nome_respondente = models.CharField(max_length=255, verbose_name="Nome")
+    status = models.CharField(max_length=20, choices=[('CONFIRMADO', 'Confirmado'), ('RECUSADO', 'Não vai')], default='CONFIRMADO', verbose_name="Status")
+    num_acompanhantes = models.PositiveIntegerField(default=0, verbose_name="Número de Acompanhantes")
+    detalhes_acompanhantes = models.TextField(blank=True, null=True, verbose_name="Detalhes dos Acompanhantes")
+    mensagem = models.TextField(blank=True, null=True, verbose_name="Mensagem")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Resposta de {self.nome_respondente} ({self.status}) - {self.evento.title}"
+
+
 
 
 
