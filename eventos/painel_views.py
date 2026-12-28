@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
 from django.views.decorators.clickjacking import xframe_options_sameorigin
-from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes, ConfigMensagens, ConviteDigital, CatalogoPresente
+from eventos.models import Evento, ColaboradorEvento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes, ConfigMensagens, ConviteDigital, CatalogoPresente
 from eventos.templates_data import TEMPLATES_CASOUCASEI, get_template_by_slug
 from convidados.models import Convidado
 from datetime import date
