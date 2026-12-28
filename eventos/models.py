@@ -39,6 +39,7 @@ class Evento(models.Model):
     cover_image = models.ImageField(upload_to='eventos/covers/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto de Capa")
     style = models.CharField(max_length=50, blank=True, null=True, verbose_name="Estilo do Casamento")
     colors = models.CharField(max_length=100, blank=True, null=True, verbose_name="Cores do Casamento")
+    trocas_endereco_count = models.PositiveIntegerField(default=0, verbose_name="Trocas de Endereço Realizadas")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def set_password(self, raw_password):
@@ -684,5 +685,14 @@ class VotoEnquete(models.Model):
 
     def __str__(self):
         return f"Voto em {self.enquete.question}"
+
+class SlugAntigo(models.Model):
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='slugs_antigos', verbose_name="Evento")
+    slug = models.SlugField(unique=True, max_length=200, verbose_name="Slug Antigo")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.slug} -> {self.evento.title}"
+
 
 
