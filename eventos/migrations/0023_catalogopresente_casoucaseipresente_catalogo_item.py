@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('eventos', '0021_configrsvp_respostarsvp'),
+        ('eventos', '0022_configrsvp_paginas_vinculadas'),
     ]
 
     operations = [
