@@ -694,5 +694,75 @@ class SlugAntigo(models.Model):
     def __str__(self):
         return f"{self.slug} -> {self.evento.title}"
 
+class ConfigEvento(models.Model):
+    COMPRADOS_CHOICES = [
+        ('nao_exibir', 'Não exibir'),
+        ('manter_permitir_nova', 'Manter e permitir nova compra'),
+        ('manter_comprado', 'Manter com status comprado'),
+        ('manter_comprado_ocultar_preco', 'Manter com status comprado e ocultar o preço'),
+    ]
+
+    evento = models.OneToOneField(Evento, on_delete=models.CASCADE, related_name='config_evento', verbose_name="Evento")
+    
+    # 1. Geral
+    selo_casados = models.BooleanField(default=True)
+    contagem_regressiva = models.BooleanField(default=True)
+    contador_visitas = models.BooleanField(default=True)
+    visitas_count = models.PositiveIntegerField(default=0)
+    social_menu = models.BooleanField(default=True)
+    social_footer = models.BooleanField(default=True)
+    botao_whatsapp = models.BooleanField(default=True)
+
+    # 2. Conteúdo
+    permitir_publicacoes = models.BooleanField(default=True)
+    moderacao_mensagens = models.BooleanField(default=False)
+
+    # 3. Notificações
+    notif_rsvp = models.BooleanField(default=True)
+    notif_mensagem = models.BooleanField(default=True)
+    notif_presente = models.BooleanField(default=True)
+    notif_resumo = models.BooleanField(default=False)
+
+    # 4. Lista de presentes
+    presentes_exibicao = models.CharField(max_length=20, default='grade') # grade ou lista
+    presentes_ordenacao = models.BooleanField(default=True)
+    presentes_filtros_categoria = models.BooleanField(default=True)
+    presentes_filtros_preco = models.BooleanField(default=True)
+    presentes_comprados_status = models.CharField(max_length=40, default='manter_comprado', choices=COMPRADOS_CHOICES)
+    presentes_cartao_mensagem = models.BooleanField(default=True)
+
+    # 5. Mensagens
+    mensagem_agradecimento = models.TextField(blank=True, null=True, default='Muito obrigado pelo carinho e por fazer parte da nossa história!')
+
+    # 7. Privacidade
+    aparecer_buscas = models.BooleanField(default=True)
+    evento_privado = models.BooleanField(default=False)
+    senha_privada_hash = models.CharField(max_length=128, blank=True, null=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"ConfigEvento de {self.evento.title}"
+
+    @classmethod
+    def get_or_create_for_evento(cls, evento):
+        obj, created = cls.objects.get_or_create(evento=evento)
+        return obj
+
+    def set_senha_privada(self, raw_password):
+        if raw_password:
+            self.senha_privada_hash = make_password(raw_password)
+        else:
+            self.senha_privada_hash = None
+        self.save()
+
+    def check_senha_privada(self, raw_password):
+        if not self.senha_privada_hash:
+            return True
+        if not raw_password:
+            return False
+        return check_password(raw_password, self.senha_privada_hash)
+
+
 
 

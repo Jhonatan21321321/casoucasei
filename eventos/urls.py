@@ -17,6 +17,7 @@ from .enquetes_views import (
     casal_enquetes_view, casal_enquete_detail_view, casal_enquete_acao_view
 )
 from .endereco_views import casal_endereco_view
+from .configuracoes_views import casal_configuracoes_hub_view, casal_configuracoes_sub_view
 
 urlpatterns = [
     path('<slug:slug>/painel/login/', casal_login_view, name='casal_login_view'),
@@ -46,7 +47,8 @@ urlpatterns = [
     path('<slug:slug>/painel/convidados/', casal_convidados_view, name='casal_convidados_view'),
     path('<slug:slug>/painel/convidados/csv/', casal_convidados_csv_view, name='casal_convidados_csv_view'),
     path('<slug:slug>/painel/conta/', casal_conta_view, name='casal_conta_view'),
-    path('<slug:slug>/painel/configuracoes/', casal_configuracoes_view, name='casal_configuracoes_view'),
+    path('<slug:slug>/painel/configuracoes/', casal_configuracoes_hub_view, name='casal_configuracoes_view'),
+    path('<slug:slug>/painel/configuracoes/<str:secao>/', casal_configuracoes_sub_view, name='casal_configuracoes_sub_view'),
     path('<slug:slug>/painel/mensagens/<int:msg_id>/acao/', casal_mensagem_acao_view, name='casal_mensagem_acao_view'),
     path('<slug:slug>/painel/contribuicoes/<int:contrib_id>/acao/', casal_contribuicao_acao_view, name='casal_contribuicao_acao_view'),
     path('<slug:slug>/painel/', casal_dashboard_view, name='casal_dashboard_view'),
