@@ -776,6 +776,7 @@ class ConfigRSVP(models.Model):
     horario_evento = models.TimeField(blank=True, null=True, verbose_name="Horário")
     fuso_horario = models.CharField(max_length=50, default='Brasília (GMT-3)', verbose_name="Fuso Horário")
     pagina_vinculada = models.ForeignKey(Pagina, on_delete=models.SET_NULL, null=True, blank=True, related_name='rsvp_vinculado', verbose_name="Página Vinculada")
+    paginas_vinculadas = models.ManyToManyField(Pagina, blank=True, related_name='configs_rsvp', verbose_name="Páginas Vinculadas")
     
     # Acompanhantes & Faixa Etária
     pedir_nome_acompanhantes = models.BooleanField(default=True, verbose_name="Pedir nome de cada acompanhante")

@@ -42,15 +42,25 @@ class CasalPainelTestCase(TestCase):
         self.assertContains(response, "Senha incorreta")
 
     def test_casal_dashboard_isolation(self):
-        """Garante que o painel do casal A mostra apenas os seus convidados e não os do casal B."""
-        # Logar no evento A
+        """Garante que a gerência de convidados (/painel/convidados/gerenciar/) mostra apenas os convidados do casal A e não os do casal B."""
+        session = self.client.session
+        session[f'evento_painel_{self.evento_a.id}'] = True
+        session.save()
+
+        response = self.client.get(f'/{self.evento_a.slug}/painel/convidados/gerenciar/?tab=convidados')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Convidado da Ana")
+        self.assertNotContains(response, "Convidado da Carla")
+
+    def test_rsvp_hub_isolation_and_criar_lista(self):
+        """Garante que o hub de RSVP mostra 'Criar Lista de Confirmação' ou o card do evento sem vazar convidados de outro casal."""
         session = self.client.session
         session[f'evento_painel_{self.evento_a.id}'] = True
         session.save()
 
         response = self.client.get(f'/{self.evento_a.slug}/painel/convidados/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Convidado da Ana")
+        self.assertContains(response, "Criar Lista de Confirmação")
         self.assertNotContains(response, "Convidado da Carla")
 
     def test_csv_export(self):

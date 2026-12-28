@@ -18,6 +18,7 @@ from .enquetes_views import (
 )
 from .endereco_views import casal_endereco_view
 from .configuracoes_views import casal_configuracoes_hub_view, casal_configuracoes_sub_view
+from .rsvp_views import casal_rsvp_hub_view, casal_rsvp_gerenciar_view, casal_rsvp_export_csv
 
 urlpatterns = [
     path('<slug:slug>/painel/login/', casal_login_view, name='casal_login_view'),
@@ -44,8 +45,9 @@ urlpatterns = [
     path('<slug:slug>/painel/presentes/wizard/', casal_presentes_wizard_view, name='casal_presentes_wizard_view'),
     path('<slug:slug>/painel/presentes/<int:presente_id>/toggle/', casal_presentes_toggle_view, name='casal_presentes_toggle_view'),
     path('<slug:slug>/painel/presentes/<int:presente_id>/remove/', casal_presentes_remove_view, name='casal_presentes_remove_view'),
-    path('<slug:slug>/painel/convidados/', casal_convidados_view, name='casal_convidados_view'),
-    path('<slug:slug>/painel/convidados/csv/', casal_convidados_csv_view, name='casal_convidados_csv_view'),
+    path('<slug:slug>/painel/convidados/', casal_rsvp_hub_view, name='casal_convidados_view'),
+    path('<slug:slug>/painel/convidados/gerenciar/', casal_rsvp_gerenciar_view, name='casal_rsvp_gerenciar_view'),
+    path('<slug:slug>/painel/convidados/csv/', casal_rsvp_export_csv, name='casal_convidados_csv_view'),
     path('<slug:slug>/painel/conta/', casal_conta_view, name='casal_conta_view'),
     path('<slug:slug>/painel/configuracoes/', casal_configuracoes_hub_view, name='casal_configuracoes_view'),
     path('<slug:slug>/painel/configuracoes/<str:secao>/', casal_configuracoes_sub_view, name='casal_configuracoes_sub_view'),

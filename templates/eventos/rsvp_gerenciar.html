@@ -1,0 +1,238 @@
+{% extends 'eventos/painel_base.html' %}
+
+{% block page_title %}Gerenciar RSVP - Confirmação de Presença{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a href="{% url 'casal_convidados_view' evento.slug %}" class="text-xs text-rose-600 font-semibold hover:underline">← Voltar ao Hub RSVP</a>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900">Gerenciar: {{ config.titulo_evento }}</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Gerencie convidados, respostas recebidas e configurações do RSVP.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_tipo">
+                <button type="submit" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2.5 rounded-xl transition">
+                    Modo: <span class="font-bold uppercase text-rose-600">{{ config.get_tipo_display }}</span> (Alternar)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="space-y-2">
+            {% for message in messages %}
+                <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Abas -->
+    <div class="flex border-b border-slate-200 space-x-6 text-sm font-medium overflow-x-auto bg-white px-6 rounded-t-2xl shadow-sm">
+        <a href="?tab=convidados" class="py-4 border-b-2 transition whitespace-nowrap {% if active_tab == 'convidados' %}border-rose-600 text-rose-600 font-semibold{% else %}border-transparent text-slate-500 hover:text-slate-900{% endif %}">
+            👥 Lista de Convidados ({{ convidados.count }})
+        </a>
+        <a href="?tab=respostas" class="py-4 border-b-2 transition whitespace-nowrap {% if active_tab == 'respostas' %}border-rose-600 text-rose-600 font-semibold{% else %}border-transparent text-slate-500 hover:text-slate-900{% endif %}">
+            📋 Respostas ({{ respostas.count }})
+        </a>
+        <a href="?tab=configuracoes" class="py-4 border-b-2 transition whitespace-nowrap {% if active_tab == 'configuracoes' %}border-rose-600 text-rose-600 font-semibold{% else %}border-transparent text-slate-500 hover:text-slate-900{% endif %}">
+            ⚙️ Configurações
+        </a>
+    </div>
+
+    <!-- Conteúdo da Aba: Convidados -->
+    {% if active_tab == 'convidados' %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Adicionar Convidado -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-4">
+                <h3 class="font-serif font-bold text-base text-slate-900">Adicionar Convidado</h3>
+                <form method="POST" class="space-y-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="adicionar_convidado">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Nome completo *</label>
+                        <input type="text" name="name" required placeholder="Ex: Maria Silva" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">E-mail (opcional)</label>
+                        <input type="email" name="email" placeholder="maria@exemplo.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Telefone (opcional)</label>
+                        <input type="text" name="phone" placeholder="(11) 99999-9999" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" name="plus_one_allowed" id="plus_one" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                        <label for="plus_one" class="text-xs text-slate-700">Permitir acompanhante (+1)</label>
+                    </div>
+                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">Adicionar Convidado</button>
+                </form>
+
+                <hr class="border-slate-100 my-4">
+
+                <h3 class="font-serif font-bold text-base text-slate-900">Importação em Massa</h3>
+                <form method="POST" class="space-y-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="importar_massa">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Nomes (um por linha)</label>
+                        <textarea name="nomes_massa" rows="4" placeholder="João da Silva&#10;Ana Souza" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition">Importar Nomes</button>
+                </form>
+            </div>
+
+            <!-- Lista de Convidados Cadastrados -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="font-serif font-bold text-base text-slate-900">Convidados Cadastrados</h3>
+                    <form method="GET" class="flex items-center gap-2">
+                        <input type="hidden" name="tab" value="convidados">
+                        <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar convidado..." class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs bg-white">
+                        <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-3 py-1.5 rounded-xl transition">Buscar</button>
+                    </form>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100">
+                                <th class="p-4">Nome</th>
+                                <th class="p-4">Contato</th>
+                                <th class="p-4">Status RSVP</th>
+                                <th class="p-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            {% for c in convidados %}
+                                <tr class="hover:bg-slate-50 transition">
+                                    <td class="p-4 font-medium text-slate-900">
+                                        {{ c.name }}
+                                        {% if c.plus_one_allowed %}<span class="ml-1 text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">+1</span>{% endif %}
+                                    </td>
+                                    <td class="p-4 text-slate-500">
+                                        {{ c.email|default:"--" }}<br>{{ c.phone|default:"" }}
+                                    </td>
+                                    <td class="p-4">
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold {% if c.status == 'CONFIRMADO' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif c.status == 'RECUSADO' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+                                            {{ c.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="p-4 text-right">
+                                        <form method="POST" class="inline" onsubmit="return confirm('Remover este convidado?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="remover_convidado">
+                                            <input type="hidden" name="convidado_id" value="{{ c.id }}">
+                                            <button type="submit" class="text-rose-600 hover:text-rose-800 font-semibold">Remover</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="p-8 text-center text-slate-400">Nenhum convidado cadastrado na lista.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    <!-- Conteúdo da Aba: Respostas (Tabela antiga com filtro de status e Exportar CSV) -->
+    {% elif active_tab == 'respostas' %}
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-serif font-bold text-slate-900">Lista de Convidados e Respostas</h2>
+                    <p class="text-xs text-slate-500 mt-1">Gerencie e filtre as confirmações de presença recebidas.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <form method="GET" class="flex items-center gap-2 w-full sm:w-auto">
+                        <input type="hidden" name="tab" value="respostas">
+                        <select name="status" onchange="this.form.submit()" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <option value="">Todos os status</option>
+                            <option value="CONFIRMADO" {% if status_filter == 'CONFIRMADO' %}selected{% endif %}>Confirmados</option>
+                            <option value="PENDENTE" {% if status_filter == 'PENDENTE' %}selected{% endif %}>Pendentes</option>
+                            <option value="RECUSADO" {% if status_filter == 'RECUSADO' %}selected{% endif %}>Recusados</option>
+                        </select>
+                    </form>
+                    <a href="{% url 'casal_convidados_csv_view' evento.slug %}" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2">
+                        <span>📥</span> Exportar CSV
+                    </a>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-100">
+                            <th class="p-4">Nome</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4">Acompanhantes</th>
+                            <th class="p-4">Mensagem</th>
+                            <th class="p-4">Data</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        {% for r in respostas %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="p-4 font-medium text-slate-900">{{ r.nome }}</td>
+                                <td class="p-4">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold {% if r.status == 'CONFIRMADO' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif r.status == 'RECUSADO' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}">
+                                        {{ r.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="p-4">{{ r.num_acompanhantes }}</td>
+                                <td class="p-4 text-slate-500">{{ r.mensagem|default:"--" }}</td>
+                                <td class="p-4 text-slate-400">{{ r.created_at|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="p-8 text-center text-slate-400">Nenhuma resposta de RSVP recebida ainda.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    <!-- Conteúdo da Aba: Configurações -->
+    {% elif active_tab == 'configuracoes' %}
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8 max-w-2xl">
+            <h3 class="font-serif font-bold text-lg text-slate-900 mb-4">Configurações do RSVP</h3>
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="salvar_config">
+                
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" name="pedir_nome_acompanhantes" id="pedir_nome" {% if config.pedir_nome_acompanhantes %}checked{% endif %} class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                        <label for="pedir_nome" class="text-xs font-medium text-slate-700">Solicitar nome dos acompanhantes na confirmação</label>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" name="faixa_etaria_ativo" id="faixa_etaria" {% if config.faixa_etaria_ativo %}checked{% endif %} class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                        <label for="faixa_etaria" class="text-xs font-medium text-slate-700">Ativar campo de faixa etária (crianças/adultos)</label>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" name="divulgar_lista_presentes" id="divulgar_presentes" {% if config.divulgar_lista_presentes %}checked{% endif %} class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                        <label for="divulgar_presentes" class="text-xs font-medium text-slate-700">Divulgar lista de presentes após confirmação</label>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" name="notificar_casal_email" id="notificar" {% if config.notificar_casal_email %}checked{% endif %} class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                        <label for="notificar" class="text-xs font-medium text-slate-700">Notificar casal por e-mail a cada nova confirmação</label>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-end">
+                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">Salvar Configurações</button>
+                </div>
+            </form>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
