@@ -3,7 +3,7 @@
 {% block page_title %}Presentes{% endblock %}
 
 {% block content %}
-<div class="space-y-6" x-data="{ modalTab: 'catalogo', editModal: false, editId: '', editName: '', editDesc: '', editPrice: '', editIsCatalog: false, editImage: '' }">
+<div class="space-y-6" x-data="{ editModal: false, editId: '', editName: '', editDesc: '', editPrice: '', editIsCatalog: false, editImage: '' }">
     <!-- Abas da Página de Presentes -->
     <div class="flex border-b border-slate-200 space-x-6 text-sm font-medium">
         <a href="?tab=presentes" class="pb-3 border-b-2 transition {% if active_tab == 'presentes' %}border-rose-600 text-rose-600 font-semibold{% else %}border-transparent text-slate-500 hover:text-slate-900{% endif %}">
@@ -221,18 +221,18 @@
                 <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
             </div>
 
-            <!-- Sub-abas do Modal -->
+            <!-- Sub-abas do Modal (Vanilla JS) -->
             <div class="flex border-b border-slate-200 space-x-4 text-xs font-semibold">
-                <button type="button" @click="modalTab = 'catalogo'" :class="modalTab === 'catalogo' ? 'border-b-2 border-rose-600 text-rose-600 pb-2' : 'text-slate-500 pb-2'">
+                <button type="button" id="tabCatalogoBtn" onclick="switchModalTab('catalogo')" class="border-b-2 border-rose-600 text-rose-600 pb-2">
                     📚 Escolher do Catálogo Global
                 </button>
-                <button type="button" @click="modalTab = 'proprio'" :class="modalTab === 'proprio' ? 'border-b-2 border-rose-600 text-rose-600 pb-2' : 'text-slate-500 pb-2'">
+                <button type="button" id="tabProprioBtn" onclick="switchModalTab('proprio')" class="text-slate-500 pb-2">
                     ✨ Adicionar Presente Próprio
                 </button>
             </div>
 
             <!-- Aba 1: Catálogo -->
-            <div x-show="modalTab === 'catalogo'" class="space-y-4">
+            <div id="tabCatalogoContent" class="space-y-4">
                 <form method="GET" class="flex flex-col sm:flex-row gap-2">
                     <input type="hidden" name="tab" value="presentes">
                     <input type="text" name="busca_catalogo" value="{{ busca_catalogo }}" placeholder="Buscar no catálogo..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
@@ -272,7 +272,7 @@
             </div>
 
             <!-- Aba 2: Presente Próprio -->
-            <div x-show="modalTab === 'proprio'" style="display: none;">
+            <div id="tabProprioContent" class="space-y-4 hidden">
                 <form method="POST" enctype="multipart/form-data" class="space-y-4">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="add_gift">
@@ -372,6 +372,24 @@
     function closeAddModal() {
         document.getElementById('addModal').classList.remove('flex');
         document.getElementById('addModal').classList.add('hidden');
+    }
+    function switchModalTab(tab) {
+        const catContent = document.getElementById('tabCatalogoContent');
+        const propContent = document.getElementById('tabProprioContent');
+        const catBtn = document.getElementById('tabCatalogoBtn');
+        const propBtn = document.getElementById('tabProprioBtn');
+
+        if (tab === 'catalogo') {
+            catContent.classList.remove('hidden');
+            propContent.classList.add('hidden');
+            catBtn.className = "border-b-2 border-rose-600 text-rose-600 pb-2";
+            propBtn.className = "text-slate-500 pb-2";
+        } else {
+            propContent.classList.remove('hidden');
+            catContent.classList.add('hidden');
+            propBtn.className = "border-b-2 border-rose-600 text-rose-600 pb-2";
+            catBtn.className = "text-slate-500 pb-2";
+        }
     }
 </script>
 {% endblock %}
