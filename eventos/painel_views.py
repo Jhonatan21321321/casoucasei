@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from django.http import HttpResponse
 from django.views.decorators.clickjacking import xframe_options_sameorigin
-from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes
+from eventos.models import Evento, CasouCaseiMensagem, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, UserProfile, ConfigLayout, CasouCaseiPresente, ConfigPresentes, ConfigMensagens
 from convidados.models import Convidado
 from datetime import date
 import csv
@@ -785,3 +785,68 @@ def casal_layout_preview_view(request, slug):
         'mensagens': mensagens_aprovadas,
         'presentes': presentes,
     })
+
+def casal_mensagens_gerenciar_view(request, slug):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    config_mensagens, _ = ConfigMensagens.objects.get_or_create(evento=evento)
+    tab = request.GET.get('tab', 'aguardando')
+
+    mensagens = CasouCaseiMensagem.objects.for_evento(evento)
+    if tab == 'aguardando':
+        mensagens = mensagens.filter(status='PENDENTE').order_by('-created_at')
+    elif tab == 'aprovadas':
+        mensagens = mensagens.filter(status='APROVADO').order_by('-created_at')
+    elif tab == 'removidas':
+        mensagens = mensagens.filter(status='REMOVIDO').order_by('-created_at')
+    else:
+        mensagens = mensagens.none()
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'save_config':
+            config_mensagens.moderate_messages = bool(request.POST.get('moderate_messages'))
+            config_mensagens.show_messages_home = bool(request.POST.get('show_messages_home'))
+            config_mensagens.save()
+            messages.success(request, 'Configurações do mural atualizadas com sucesso!')
+            return redirect(f'/{evento.slug}/painel/site/mensagens/?tab=config')
+
+    pending_count = CasouCaseiMensagem.objects.for_evento(evento).filter(status='PENDENTE').count()
+
+    ctx = get_panel_context(evento, request, 'mensagens_gerenciar')
+    ctx.update({
+        'mensagens': mensagens,
+        'config_mensagens': config_mensagens,
+        'active_tab': tab,
+        'pending_count': pending_count,
+    })
+    return render(request, 'eventos/mensagens_gerenciar.html', ctx)
+
+def casal_mensagem_gerenciar_acao_view(request, slug, msg_id):
+    evento = get_object_or_404(Evento, slug=slug)
+    if not check_evento_auth(request, evento):
+        return redirect('casal_login_view', slug=slug)
+
+    mensagem = get_object_or_404(CasouCaseiMensagem, id=msg_id, evento=evento)
+    acao = request.POST.get('acao')
+
+    tab = 'aguardando'
+    if acao == 'aprovar':
+        mensagem.status = 'APROVADO'
+        mensagem.save()
+        messages.success(request, 'Mensagem aprovada com sucesso!')
+        tab = 'aguardando'
+    elif acao == 'remover':
+        mensagem.status = 'REMOVIDO'
+        mensagem.save()
+        messages.success(request, 'Mensagem removida com sucesso!')
+        tab = 'aguardando'
+    elif acao == 'restaurar':
+        mensagem.status = 'PENDENTE'
+        mensagem.save()
+        messages.success(request, 'Mensagem restaurada para aguardando!')
+        tab = 'removidas'
+
+    return redirect(f'/{evento.slug}/painel/site/mensagens/?tab={tab}')
