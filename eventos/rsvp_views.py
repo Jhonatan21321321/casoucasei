@@ -11,38 +11,59 @@ def casal_rsvp_hub_view(request, slug):
     if not check_evento_auth(request, evento):
         return redirect('casal_login_view', slug=slug)
 
-    config, _ = ConfigRSVP.objects.get_or_create(evento=evento)
+    config, _ = ConfigRSVP.objects.get_or_create(
+        evento=evento,
+        defaults={
+            'titulo_evento': evento.title,
+            'data_evento': evento.date,
+            'horario_evento': evento.time,
+        }
+    )
+    if not config.titulo_evento:
+        config.titulo_evento = evento.title
+    if not config.data_evento:
+        config.data_evento = evento.date
+    if not config.horario_evento:
+        config.horario_evento = evento.time
+
     paginas = Pagina.objects.for_evento(evento)
 
     if request.method == 'POST':
         action = request.POST.get('action')
         if action == 'criar_rsvp':
             tipo = request.POST.get('tipo', 'aberta')
-            titulo = request.POST.get('titulo_evento', evento.title).strip()
+            titulo = request.POST.get('titulo_evento', '').strip() or evento.title
             data_str = request.POST.get('data_evento', '')
             horario_str = request.POST.get('horario_evento', '')
 
             config.tipo = tipo
-            config.titulo_evento = titulo or evento.title
+            config.titulo_evento = titulo
             if data_str:
                 from datetime import datetime
                 try:
                     config.data_evento = datetime.strptime(data_str, '%Y-%m-%d').date()
                 except ValueError:
-                    pass
+                    config.data_evento = evento.date
+            else:
+                config.data_evento = evento.date
+
             if horario_str:
                 from datetime import datetime
                 try:
                     config.horario_evento = datetime.strptime(horario_str, '%H:%M').time()
                 except ValueError:
-                    pass
+                    config.horario_evento = evento.time
+            else:
+                config.horario_evento = evento.time
+
             config.save()
             messages.success(request, 'Lista de confirmação criada/atualizada com sucesso!')
             return redirect('casal_rsvp_hub_view', slug=slug)
         elif action == 'editar_detalhes':
-            config.titulo_evento = request.POST.get('titulo_evento', config.titulo_evento).strip()
+            titulo = request.POST.get('titulo_evento', '').strip() or evento.title
             data_str = request.POST.get('data_evento', '')
             horario_str = request.POST.get('horario_evento', '')
+            config.titulo_evento = titulo
             if data_str:
                 from datetime import datetime
                 try:
@@ -59,13 +80,10 @@ def casal_rsvp_hub_view(request, slug):
             messages.success(request, 'Detalhes do evento atualizados!')
             return redirect('casal_rsvp_hub_view', slug=slug)
         elif action == 'vincular_pagina':
-            pagina_id = request.POST.get('pagina_ids')
-            if pagina_id:
-                config.pagina_vinculada = Pagina.objects.filter(id=pagina_id, evento=evento).first()
-            else:
-                config.pagina_vinculada = None
-            config.save()
-            messages.success(request, 'Página do site atualizada com o bloco RSVP!')
+            pagina_ids = request.POST.getlist('pagina_ids')
+            if hasattr(config, 'paginas_vinculadas'):
+                config.paginas_vinculadas.set(pagina_ids)
+            messages.success(request, 'Páginas do site atualizadas com o bloco RSVP!')
             return redirect('casal_rsvp_hub_view', slug=slug)
         elif action == 'remover_rsvp':
             config.delete()
@@ -92,7 +110,21 @@ def casal_rsvp_gerenciar_view(request, slug):
     if not check_evento_auth(request, evento):
         return redirect('casal_login_view', slug=slug)
 
-    config, _ = ConfigRSVP.objects.get_or_create(evento=evento)
+    config, _ = ConfigRSVP.objects.get_or_create(
+        evento=evento,
+        defaults={
+            'titulo_evento': evento.title,
+            'data_evento': evento.date,
+            'horario_evento': evento.time,
+        }
+    )
+    if not config.titulo_evento:
+        config.titulo_evento = evento.title
+    if not config.data_evento:
+        config.data_evento = evento.date
+    if not config.horario_evento:
+        config.horario_evento = evento.time
+
     respostas = RespostaRSVP.objects.filter(evento=evento)
     convidados = Convidado.objects.for_evento(evento)
 
