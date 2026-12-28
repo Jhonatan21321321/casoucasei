@@ -681,21 +681,66 @@ def casal_layout_editor_view(request, slug):
             config_layout.save()
             messages.success(request, 'Capa atualizada no rascunho.')
             return redirect('casal_layout_editor_view', slug=slug)
-        elif action == 'update_aparencia':
-            font = request.POST.get('font', 'classic')
-            primary = request.POST.get('primary_color', '#e11d48')
-            secondary = request.POST.get('secondary_color', '#475569')
-
-            if font in ALLOWED_FONTS:
-                config_layout.draft_font = font
-            if primary in ALLOWED_COLORS:
-                config_layout.draft_primary_color = primary
-            if secondary in ALLOWED_COLORS:
-                config_layout.draft_secondary_color = secondary
-
+        elif action == 'update_template':
+            tpl = request.POST.get('template', 'classico')
+            if tpl == 'rustico':
+                config_layout.draft_template = 'rustico'
+                config_layout.draft_font_couple = 'romantic'
+                config_layout.draft_font_titles = 'romantic'
+                config_layout.draft_font_menu = 'classic'
+                config_layout.draft_font_texts = 'clean'
+                config_layout.draft_primary_color = '#d97706'
+                config_layout.draft_secondary_color = '#78350f'
+            elif tpl == 'moderno':
+                config_layout.draft_template = 'moderno'
+                config_layout.draft_font_couple = 'modern'
+                config_layout.draft_font_titles = 'modern'
+                config_layout.draft_font_menu = 'modern'
+                config_layout.draft_font_texts = 'clean'
+                config_layout.draft_primary_color = '#1e3a8a'
+                config_layout.draft_secondary_color = '#0f172a'
+            else:
+                config_layout.draft_template = 'classico'
+                config_layout.draft_font_couple = 'classic'
+                config_layout.draft_font_titles = 'classic'
+                config_layout.draft_font_menu = 'classic'
+                config_layout.draft_font_texts = 'clean'
+                config_layout.draft_primary_color = '#e11d48'
+                config_layout.draft_secondary_color = '#475569'
             config_layout.has_draft = True
             config_layout.save()
-            messages.success(request, 'Aparência atualizada no rascunho.')
+            messages.success(request, 'Template aplicado ao rascunho.')
+            return redirect('casal_layout_editor_view', slug=slug)
+        elif action == 'update_fontes_avancadas':
+            fc = request.POST.get('font_couple', 'classic')
+            ft = request.POST.get('font_titles', 'classic')
+            fm = request.POST.get('font_menu', 'classic')
+            fx = request.POST.get('font_texts', 'classic')
+            if fc in ALLOWED_FONTS:
+                config_layout.draft_font_couple = fc
+            if ft in ALLOWED_FONTS:
+                config_layout.draft_font_titles = ft
+            if fm in ALLOWED_FONTS:
+                config_layout.draft_font_menu = fm
+            if fx in ALLOWED_FONTS:
+                config_layout.draft_font_texts = fx
+            config_layout.has_draft = True
+            config_layout.save()
+            messages.success(request, 'Fontes atualizadas no rascunho.')
+            return redirect('casal_layout_editor_view', slug=slug)
+        elif action == 'update_menu':
+            config_layout.draft_show_menu_label = bool(request.POST.get('show_menu_label'))
+            config_layout.has_draft = True
+            config_layout.save()
+            messages.success(request, 'Configuração do menu atualizada no rascunho.')
+            return redirect('casal_layout_editor_view', slug=slug)
+        elif action == 'update_modules':
+            mods = request.POST.get('modules', '').strip()
+            if mods:
+                config_layout.draft_modules = mods
+            config_layout.has_draft = True
+            config_layout.save()
+            messages.success(request, 'Módulos atualizados no rascunho.')
             return redirect('casal_layout_editor_view', slug=slug)
 
     ctx = get_panel_context(evento, request, 'site')
