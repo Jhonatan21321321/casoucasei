@@ -170,45 +170,83 @@
             <div id="subTemplate" class="hidden space-y-4">
                 <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
                     <button onclick="showMainOptions()" class="p-1 text-slate-600 hover:text-slate-900 font-bold text-xs">‹ Voltar</button>
-                    <h3 class="font-serif font-bold text-sm text-slate-900">Template atual</h3>
+                    <h3 class="font-serif font-bold text-sm text-slate-900">Galeria de Templates (12 originais)</h3>
                 </div>
-                <form method="POST" class="space-y-3" onsubmit="setTimeout(reloadPreview, 800)">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="update_template">
-                    <div class="grid grid-cols-1 gap-3">
-                        <label class="border rounded-xl p-3 flex items-center justify-between cursor-pointer {% if config_layout.draft_template == 'rustico' %}border-rose-600 bg-rose-50/50{% else %}border-slate-200 hover:bg-slate-50{% endif %}">
-                            <div class="flex items-center gap-3">
-                                <input type="radio" name="template" value="rustico" {% if config_layout.draft_template == 'rustico' %}checked{% endif %} class="text-rose-600">
-                                <div>
-                                    <h4 class="font-serif font-bold text-xs text-slate-900">Rústico</h4>
-                                    <p class="text-[11px] text-slate-500">Tons terrosos e fontes românticas</p>
-                                </div>
-                            </div>
-                            <span class="w-5 h-5 rounded-full bg-amber-600 border"></span>
-                        </label>
-                        <label class="border rounded-xl p-3 flex items-center justify-between cursor-pointer {% if config_layout.draft_template == 'classico' %}border-rose-600 bg-rose-50/50{% else %}border-slate-200 hover:bg-slate-50{% endif %}">
-                            <div class="flex items-center gap-3">
-                                <input type="radio" name="template" value="classico" {% if config_layout.draft_template == 'classico' %}checked{% endif %} class="text-rose-600">
-                                <div>
-                                    <h4 class="font-serif font-bold text-xs text-slate-900">Clássico</h4>
-                                    <p class="text-[11px] text-slate-500">Elegante com vermelho romântico</p>
-                                </div>
-                            </div>
-                            <span class="w-5 h-5 rounded-full bg-rose-600 border"></span>
-                        </label>
-                        <label class="border rounded-xl p-3 flex items-center justify-between cursor-pointer {% if config_layout.draft_template == 'moderno' %}border-rose-600 bg-rose-50/50{% else %}border-slate-200 hover:bg-slate-50{% endif %}">
-                            <div class="flex items-center gap-3">
-                                <input type="radio" name="template" value="moderno" {% if config_layout.draft_template == 'moderno' %}checked{% endif %} class="text-rose-600">
-                                <div>
-                                    <h4 class="font-serif font-bold text-xs text-slate-900">Moderno</h4>
-                                    <p class="text-[11px] text-slate-500">Minimalista com azul marinho</p>
-                                </div>
-                            </div>
-                            <span class="w-5 h-5 rounded-full bg-blue-900 border"></span>
-                        </label>
+
+                <!-- Filtros -->
+                <form method="GET" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-600 mb-1">Estilo</label>
+                            <select name="estilo" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">Todos os estilos</option>
+                                <option value="rustico" {% if estilo_filter == 'rustico' %}selected{% endif %}>Rústico</option>
+                                <option value="campo" {% if estilo_filter == 'campo' %}selected{% endif %}>Campo</option>
+                                <option value="classico" {% if estilo_filter == 'classico' %}selected{% endif %}>Clássico</option>
+                                <option value="moderno" {% if estilo_filter == 'moderno' %}selected{% endif %}>Moderno</option>
+                                <option value="praia" {% if estilo_filter == 'praia' %}selected{% endif %}>Praia</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-600 mb-1">Cor Principal</label>
+                            <select name="cor" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                                <option value="">Todas as cores</option>
+                                <option value="marrom" {% if cor_filter == 'marrom' %}selected{% endif %}>Marrom</option>
+                                <option value="verde" {% if cor_filter == 'verde' %}selected{% endif %}>Verde</option>
+                                <option value="rosa" {% if cor_filter == 'rosa' %}selected{% endif %}>Rosa</option>
+                                <option value="bege" {% if cor_filter == 'bege' %}selected{% endif %}>Bege</option>
+                                <option value="dourado" {% if cor_filter == 'dourado' %}selected{% endif %}>Dourado</option>
+                                <option value="preto" {% if cor_filter == 'preto' %}selected{% endif %}>Preto</option>
+                                <option value="azul" {% if cor_filter == 'azul' %}selected{% endif %}>Azul</option>
+                                <option value="branco" {% if cor_filter == 'branco' %}selected{% endif %}>Branco</option>
+                                <option value="vermelho" {% if cor_filter == 'vermelho' %}selected{% endif %}>Vermelho</option>
+                                <option value="lilás" {% if cor_filter == 'lilás' %}selected{% endif %}>Lilás</option>
+                                <option value="laranja" {% if cor_filter == 'laranja' %}selected{% endif %}>Laranja</option>
+                                <option value="amarelo" {% if cor_filter == 'amarelo' %}selected{% endif %}>Amarelo</option>
+                            </select>
+                        </div>
                     </div>
-                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium py-2.5 rounded-xl transition shadow-sm">Aplicar Template</button>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="submit" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-1.5 rounded-lg text-xs font-medium transition">Filtrar</button>
+                        {% if estilo_filter or cor_filter %}
+                            <a href="{% url 'casal_layout_editor_view' evento.slug %}" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs transition">Limpar</a>
+                        {% endif %}
+                    </div>
                 </form>
+
+                <!-- Grid de Templates -->
+                <div class="grid grid-cols-1 gap-4 max-h-[500px] overflow-y-auto pr-1">
+                    {% for t in templates_lista %}
+                        {% if not 'legacy' in t.slug and not t.slug in 'rustico,classico,moderno' %}
+                        <div class="border rounded-2xl p-4 bg-white shadow-sm space-y-3 {% if config_layout.draft_template == t.slug %}border-rose-600 ring-2 ring-rose-100{% else %}border-slate-200 hover:border-slate-300{% endif %}">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-[10px] font-semibold text-rose-600 uppercase tracking-wider">{{ t.estilo }}</span>
+                                    <h4 class="font-serif font-bold text-sm text-slate-900">{{ t.nome }}</h4>
+                                </div>
+                                <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-medium rounded-full">{{ t.cores_principais|join:", " }}</span>
+                            </div>
+                            <p class="text-xs text-slate-500">{{ t.descricao }}</p>
+
+                            <!-- Prévia ao vivo em iframe reduzido com scale -->
+                            <div class="w-full h-40 rounded-xl overflow-hidden relative border border-slate-200 bg-slate-900">
+                                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                                    <iframe src="{% url 'casal_layout_preview_view' evento.slug %}" class="w-[300%] h-[300%] border-0 origin-top-left" style="transform: scale(0.33);"></iframe>
+                                </div>
+                            </div>
+
+                            <form method="POST" onsubmit="setTimeout(reloadPreview, 800)">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update_template">
+                                <input type="hidden" name="template" value="{{ t.slug }}">
+                                <button type="submit" class="w-full {% if config_layout.draft_template == t.slug %}bg-emerald-600 hover:bg-emerald-700{% else %}bg-rose-600 hover:bg-rose-700{% endif %} text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm">
+                                    {% if config_layout.draft_template == t.slug %}Template Ativo no Rascunho{% else %}Selecionar Template{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
             </div>
 
             <!-- Subtela: Fontes (4 campos) -->
