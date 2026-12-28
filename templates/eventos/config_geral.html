@@ -1,0 +1,85 @@
+{% extends 'eventos/configuracoes.html' %}
+
+{% block page_title %}Geral - Configurações{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8 space-y-6">
+        <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+            <a href="{% url 'casal_configuracoes_view' evento.slug %}" hx-get="{% url 'casal_configuracoes_view' evento.slug %}" hx-target="#mainContent" hx-select="#mainContent" hx-push-url="true" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                ←
+            </a>
+            <div>
+                <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">Configurações</span>
+                <h2 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 mt-0.5">Geral</h2>
+            </div>
+        </div>
+
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-6 max-w-xl">
+            {% csrf_token %}
+            
+            <div class="space-y-4">
+                <label class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+                    <div>
+                        <h4 class="font-serif font-bold text-xs text-slate-900">Selo de casados</h4>
+                        <p class="text-[11px] text-slate-500">Exibir selo comemorativo no site após a data do casamento</p>
+                    </div>
+                    <input type="checkbox" name="selo_casados" {% if config.selo_casados %}checked{% endif %} class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
+                </label>
+
+                <label class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+                    <div>
+                        <h4 class="font-serif font-bold text-xs text-slate-900">Contagem regressiva</h4>
+                        <p class="text-[11px] text-slate-500">Exibir contador de dias restantes para o evento</p>
+                    </div>
+                    <input type="checkbox" name="contagem_regressiva" {% if config.contagem_regressiva %}checked{% endif %} class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
+                </label>
+
+                <label class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+                    <div>
+                        <h4 class="font-serif font-bold text-xs text-slate-900">Contador de visitas</h4>
+                        <p class="text-[11px] text-slate-500">Contar visitas anônimas ao site público</p>
+                    </div>
+                    <input type="checkbox" name="contador_visitas" {% if config.contador_visitas %}checked{% endif %} class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
+                </label>
+
+                <label class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+                    <div>
+                        <h4 class="font-serif font-bold text-xs text-slate-900">Botões sociais no menu</h4>
+                        <p class="text-[11px] text-slate-500">Exibir atalhos de compartilhamento no menu superior</p>
+                    </div>
+                    <input type="checkbox" name="social_menu" {% if config.social_menu %}checked{% endif %} class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
+                </label>
+
+                <label class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+                    <div>
+                        <h4 class="font-serif font-bold text-xs text-slate-900">Botões sociais no rodapé</h4>
+                        <p class="text-[11px] text-slate-500">Exibir atalhos de compartilhamento no rodapé do site</p>
+                    </div>
+                    <input type="checkbox" name="social_footer" {% if config.social_footer %}checked{% endif %} class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
+                </label>
+
+                <label class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+                    <div>
+                        <h4 class="font-serif font-bold text-xs text-slate-900">Botão flutuante do WhatsApp</h4>
+                        <p class="text-[11px] text-slate-500">Exibir botão rápido para contato via WhatsApp</p>
+                    </div>
+                    <input type="checkbox" name="botao_whatsapp" {% if config.botao_whatsapp %}checked{% endif %} class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
+                </label>
+            </div>
+
+            <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-2.5 px-6 rounded-xl transition shadow-sm">Salvar alterações</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
