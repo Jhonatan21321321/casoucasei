@@ -60,7 +60,19 @@ class CatalogoPresenteAdmin(admin.ModelAdmin):
     readonly_fields = ('image_preview',)
 
     def image_thumbnail(self, obj):
-        return format_html('<div style="width: 40px; height: 40px;">{}</div>', obj.render_img_tag)
+        img_url = None
+        if obj.image and hasattr(obj.image, 'url'):
+            img_url = obj.image.url
+        elif obj.imagem_url:
+            img_url = obj.imagem_url
+
+        if not img_url:
+            return "—"
+
+        return format_html(
+            '<img src="{}" alt="" loading="lazy" style="width: 48px; height: 48px; object-fit: contain; background: white; border-radius: 6px; display: block;" />',
+            img_url
+        )
     image_thumbnail.short_description = "Foto"
 
     def image_preview(self, obj):
