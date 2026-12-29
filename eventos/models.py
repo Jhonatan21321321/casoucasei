@@ -314,12 +314,36 @@ class PresenteManager(models.Manager):
         return self.get_queryset().for_evento(evento)
 
 
+from urllib.parse import urlparse
+from django.utils.html import format_html
+from django.templatetags.static import static
+
+def validate_catalog_image_url(url):
+    if not url:
+        return
+    if not url.startswith('https://'):
+        raise ValidationError("A URL da imagem deve utilizar HTTPS (http, javascript: e data: são rejeitados).")
+    if ' ' in url:
+        raise ValidationError("A URL não pode conter espaços.")
+    parsed = urlparse(url)
+    if not parsed.netloc:
+        raise ValidationError("URL inválida.")
+    if '@' in parsed.netloc or '@' in parsed.path:
+        raise ValidationError("URL não pode conter credenciais.")
+    netloc = parsed.netloc.split(':')[0]
+    if '.' not in netloc and netloc != 'localhost':
+        raise ValidationError("Domínio inválido na URL.")
+
+
 class CatalogoPresente(models.Model):
     name = models.CharField(max_length=200, verbose_name="Nome do Presente")
     description = models.TextField(blank=True, null=True, verbose_name="Descrição")
     category = models.CharField(max_length=100, default='Outros', verbose_name="Categoria")
     suggested_price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Preço Sugerido (R$)")
     image = models.ImageField(upload_to='catalogo/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto do Catálogo")
+    imagem_url = models.URLField(max_length=500, blank=True, null=True, verbose_name="URL da Imagem")
+    largura = models.PositiveIntegerField(blank=True, null=True, verbose_name="Largura (px)")
+    altura = models.PositiveIntegerField(blank=True, null=True, verbose_name="Altura (px)")
     is_active = models.BooleanField(default=True, verbose_name="Ativo")
     order = models.PositiveIntegerField(default=0, verbose_name="Ordem")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -328,6 +352,36 @@ class CatalogoPresente(models.Model):
         ordering = ['order', 'id']
         verbose_name = "Item de Catálogo de Presentes"
         verbose_name_plural = "Catálogo Global de Presentes"
+
+    def clean(self):
+        super().clean()
+        if self.imagem_url:
+            validate_catalog_image_url(self.imagem_url)
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @property
+    def imagem_exibicao(self):
+        if self.image and hasattr(self.image, 'url'):
+            return self.image.url
+        if self.imagem_url:
+            return self.imagem_url
+        return static('img/presente-padrao.svg')
+
+    @property
+    def render_img_tag(self):
+        fallback = static('img/presente-padrao.svg')
+        src = self.imagem_exibicao
+        w = f'width="{self.largura}"' if self.largura else ''
+        h = f'height="{self.altura}"' if self.altura else ''
+        style = '' if (self.largura and self.altura) else 'aspect-ratio: 1/1; object-fit: cover;'
+        style_attr = f'style="{style}"' if style else ''
+        return format_html(
+            '<img src="{}" alt="{}" loading="lazy" decoding="async" {} {} {} referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=\'{}\';" />',
+            src, self.name, w, h, style_attr, fallback
+        )
 
     def __str__(self):
         return f"{self.name} - R$ {self.suggested_price}"
@@ -346,6 +400,43 @@ class CasouCaseiPresente(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     objects = PresenteManager()
+
+    @property
+    def imagem_exibicao(self):
+        if self.image and hasattr(self.image, 'url'):
+            return self.image.url
+        if self.catalogo_item:
+            return self.catalogo_item.imagem_exibicao
+        return static('img/presente-padrao.svg')
+
+    @property
+    def largura(self):
+        if self.image and hasattr(self.image, 'width'):
+            return self.image.width
+        if self.catalogo_item:
+            return self.catalogo_item.largura
+        return None
+
+    @property
+    def altura(self):
+        if self.image and hasattr(self.image, 'height'):
+            return self.image.height
+        if self.catalogo_item:
+            return self.catalogo_item.altura
+        return None
+
+    @property
+    def render_img_tag(self):
+        fallback = static('img/presente-padrao.svg')
+        src = self.imagem_exibicao
+        w = f'width="{self.largura}"' if self.largura else ''
+        h = f'height="{self.altura}"' if self.altura else ''
+        style = '' if (self.largura and self.altura) else 'aspect-ratio: 1/1; object-fit: cover;'
+        style_attr = f'style="{style}"' if style else ''
+        return format_html(
+            '<img src="{}" alt="{}" loading="lazy" decoding="async" {} {} {} referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=\'{}\';" />',
+            src, self.name, w, h, style_attr, fallback
+        )
 
     def __str__(self):
         return f"{self.name} - R$ {self.price} ({self.evento.title})"

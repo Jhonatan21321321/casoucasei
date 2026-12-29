@@ -138,6 +138,60 @@ class CasalPresentesTestCase(TestCase):
         session_b[f'evento_painel_{self.evento_b.id}'] = True
         session_b.save()
 
+    def test_catalogo_imagem_url_e_validacoes(self):
+        from django.core.exceptions import ValidationError
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        # 1. URL https válida
+        item_url = CatalogoPresente(
+            name="Item URL",
+            suggested_price=Decimal("100.00"),
+            imagem_url="https://example.com/image.jpg"
+        )
+        item_url.full_clean()
+        self.assertIn('https://example.com/image.jpg', item_url.imagem_exibicao)
+        self.assertIn('loading="lazy"', item_url.render_img_tag)
+
+        # 2. Rejeitar http, javascript:, data:
+        with self.assertRaises(ValidationError):
+            CatalogoPresente(
+                name="Item HTTP",
+                suggested_price=Decimal("100.00"),
+                imagem_url="http://example.com/image.jpg"
+            ).full_clean()
+
+        with self.assertRaises(ValidationError):
+            CatalogoPresente(
+                name="Item JS",
+                suggested_price=Decimal("100.00"),
+                imagem_url="javascript:alert(1)"
+            ).full_clean()
+
+        with self.assertRaises(ValidationError):
+            CatalogoPresente(
+                name="Item Data",
+                suggested_price=Decimal("100.00"),
+                imagem_url="data:image/svg+xml;base64,..."
+            ).full_clean()
+
+        # 3. Item sem imagem usa fallback
+        item_sem = CatalogoPresente.objects.create(
+            name="Item Sem Imagem",
+            suggested_price=Decimal("50.00")
+        )
+        self.assertIn('presente-padrao.svg', item_sem.imagem_exibicao)
+
+        # 4. Upload e URL juntos usam upload (priority)
+        img_file = SimpleUploadedFile("test.jpg", b"file_content", content_type="image/jpeg")
+        item_ambos = CatalogoPresente(
+            name="Item Ambos",
+            suggested_price=Decimal("200.00"),
+            image=img_file,
+            imagem_url="https://example.com/other.jpg"
+        )
+        item_ambos.full_clean()
+        self.assertNotIn('example.com', item_ambos.imagem_exibicao)
+
         response_b = self.client.get(f'/{self.evento_b.slug}/painel/presentes/')
         self.assertEqual(response_b.status_code, 200)
         self.assertNotContains(response_b, "Jantar Romântico")
