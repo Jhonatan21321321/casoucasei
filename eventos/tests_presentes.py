@@ -243,3 +243,38 @@ class CasalPresentesTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Panela")
         self.assertNotContains(response, "Sofá")
+
+    def test_catalogo_cascade_delete_removes_from_all_events(self):
+        """Excluir um item do catálogo remove o presente vinculado de todos os eventos."""
+        cat_item = CatalogoPresente.objects.create(
+            name="Airfryer Para Todos",
+            suggested_price=Decimal("400.00"),
+            is_active=True
+        )
+        p_a = CasouCaseiPresente.objects.create(
+            evento=self.evento_a,
+            catalogo_item=cat_item,
+            name=cat_item.name,
+            price=cat_item.suggested_price
+        )
+        evento_b = Evento.objects.create(
+            title="Casamento B",
+            slug="casamento-b",
+            couple_names="B & B",
+            date=date(2026, 12, 1)
+        )
+        evento_b.set_password("123")
+        p_b = CasouCaseiPresente.objects.create(
+            evento=evento_b,
+            catalogo_item=cat_item,
+            name=cat_item.name,
+            price=cat_item.suggested_price
+        )
+
+        self.assertTrue(CasouCaseiPresente.objects.filter(id=p_a.id).exists())
+        self.assertTrue(CasouCaseiPresente.objects.filter(id=p_b.id).exists())
+
+        cat_item.delete()
+
+        self.assertFalse(CasouCaseiPresente.objects.filter(id=p_a.id).exists())
+        self.assertFalse(CasouCaseiPresente.objects.filter(id=p_b.id).exists())
