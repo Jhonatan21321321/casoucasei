@@ -56,12 +56,16 @@ class CatalogoPresenteAdmin(admin.ModelAdmin):
     list_filter = ('is_active', 'category')
     search_fields = ('name', 'category', 'description')
     list_editable = ('is_active', 'order')
+    fields = ('name', 'category', 'suggested_price', 'image', 'imagem_url', 'largura', 'altura', 'is_active', 'order', 'image_preview')
+    readonly_fields = ('image_preview',)
 
     def image_thumbnail(self, obj):
-        if obj.image:
-            return format_html('<img src="{}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;" />', obj.image.url)
-        return "-"
+        return format_html('<div style="width: 40px; height: 40px;">{}</div>', obj.render_img_tag)
     image_thumbnail.short_description = "Foto"
+
+    def image_preview(self, obj):
+        return format_html('<div style="max-width: 150px; max-height: 150px;">{}</div>', obj.render_img_tag)
+    image_preview.short_description = "Prévia da Imagem"
 
 @admin.register(CasouCaseiMensagem)
 class CasouCaseiMensagemAdmin(admin.ModelAdmin):
