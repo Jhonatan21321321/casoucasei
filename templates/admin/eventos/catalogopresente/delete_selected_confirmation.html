@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<form method="post">{% csrf_token %}
+    <input type="hidden" name="action" value="{{ action_name }}">
+    <input type="hidden" name="post" value="yes">
+    <input type="hidden" name="select_across" value="{{ select_across }}">
+    {% for val in selected %}
+        <input type="hidden" name="{{ helpers.ACTION_CHECKBOX_NAME }}" value="{{ val }}">
+    {% endfor %}
+
+    <h2>Confirmação de Exclusão</h2>
+    <p>Você tem certeza que deseja excluir os {{ queryset.count }} itens de catálogo selecionados?</p>
+    <p>Isso também apagará <strong>{{ event_presents_count }}</strong> presente(s) de eventos vinculados e <strong>{{ contribuicoes_count }}</strong> contribuição(ões) associadas.</p>
+
+    <div style="margin-top: 20px;">
+        <input type="submit" value="Sim, tenho certeza" class="default" style="background: #ba2121; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer;">
+        <a href="." style="margin-left: 10px;">Não, cancelar</a>
+    </div>
+</form>
+{% endblock %}

@@ -340,6 +340,15 @@ def casal_presentes_view(request, slug):
             )
             messages.success(request, f'Item "{item.name}" adicionado à sua lista de presentes!')
             return redirect(f'/{evento.slug}/painel/presentes/?tab=presentes')
+        elif action == 'excluir_selecionados':
+            presente_ids = request.POST.getlist('presente_ids')
+            if presente_ids:
+                presents_to_delete = CasouCaseiPresente.objects.filter(evento=evento, id__in=presente_ids)
+                contribuicoes_count = CasouCaseiContribuicaoPresente.objects.filter(presente__in=presents_to_delete).count()
+                count_p = presents_to_delete.count()
+                presents_to_delete.delete()
+                messages.success(request, f"{count_p} presente(s) e {contribuicoes_count} contribuição(ões) excluídos com sucesso.")
+            return redirect(f'/{evento.slug}/painel/presentes/?tab=presentes')
         elif action == 'editar_presente':
             presente_id = request.POST.get('presente_id')
             presente = get_object_or_404(CasouCaseiPresente, id=presente_id, evento=evento)

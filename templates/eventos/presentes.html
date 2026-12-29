@@ -387,5 +387,19 @@
             catBtn.className = "text-slate-500 pb-2";
         }
     }
+
+    function toggleSelectAll(source) {
+        document.querySelectorAll('.presente-checkbox').forEach(cb => cb.checked = source.checked);
+    }
+    function confirmDeleteSelected() {
+        const checked = document.querySelectorAll('.presente-checkbox:checked');
+        if (checked.length === 0) {
+            alert('Selecione ao menos um presente.');
+            return;
+        }
+        if (confirm('Tem certeza que deseja excluir os presentes selecionados? As contribuições associadas também serão apagadas.')) {
+            document.getElementById('formExcluirLote').requestSubmit();
+        }
+    }
 </script>
 {% endblock %}
