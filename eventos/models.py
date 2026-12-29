@@ -336,9 +336,27 @@ def validate_catalog_image_url(url):
 
 
 class CatalogoPresente(models.Model):
+    class CategoriaCatalogo(models.TextChoices):
+        COZINHA = 'cozinha', 'Cozinha'
+        ELETRODOMESTICOS_ELETRONICOS = 'eletrodomesticos-e-eletronicos', 'Eletrodomésticos e Eletrônicos'
+        ELETROPORTATEIS = 'eletroportateis', 'Eletroportáteis'
+        CAMA_ENXOVAL = 'cama-e-enxoval', 'Cama e Enxoval'
+        BANHEIRO = 'banheiro', 'Banheiro'
+        MOVEIS = 'moveis', 'Móveis'
+        SALA = 'sala', 'Sala'
+        LAVANDERIA = 'lavanderia', 'Lavanderia'
+        FERRAMENTAS = 'ferramentas', 'Ferramentas'
+        AREA_EXTERNA = 'area-externa', 'Área Externa'
+        OUTROS = 'outros', 'Outros'
+
     name = models.CharField(max_length=200, verbose_name="Nome do Presente")
     description = models.TextField(blank=True, null=True, verbose_name="Descrição")
-    category = models.CharField(max_length=100, default='Outros', verbose_name="Categoria")
+    category = models.CharField(
+        max_length=100,
+        choices=CategoriaCatalogo.choices,
+        default=CategoriaCatalogo.OUTROS,
+        verbose_name="Categoria"
+    )
     suggested_price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Preço Sugerido (R$)")
     image = models.ImageField(upload_to='catalogo/', validators=[validate_image_file], blank=True, null=True, verbose_name="Foto do Catálogo")
     imagem_url = models.URLField(max_length=500, blank=True, null=True, verbose_name="URL da Imagem")
@@ -357,6 +375,9 @@ class CatalogoPresente(models.Model):
         super().clean()
         if self.imagem_url:
             validate_catalog_image_url(self.imagem_url)
+        valid_choices = [c[0] for c in self.CategoriaCatalogo.choices]
+        if self.category not in valid_choices:
+            raise ValidationError({'category': 'Categoria inválida.'})
 
     def save(self, *args, **kwargs):
         self.full_clean()

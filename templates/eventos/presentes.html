@@ -236,8 +236,8 @@
                     <input type="text" name="busca_catalogo" value="{{ busca_catalogo }}" placeholder="Buscar no catálogo..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
                     <select name="cat_catalogo" class="px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
                         <option value="">Todas categorias</option>
-                        {% for c in catalogo_categories %}
-                            <option value="{{ c }}" {% if cat_catalogo == c %}selected{% endif %}>{{ c }}</option>
+                        {% for slug, label in catalogo_categories %}
+                            <option value="{{ slug }}" {% if cat_catalogo == slug %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
                     <button type="submit" class="bg-slate-900 text-white text-xs px-4 py-2 rounded-xl">Filtrar</button>
@@ -252,7 +252,7 @@
                             <div class="flex-1 min-w-0">
                                 <h4 class="font-serif font-bold text-xs text-slate-900 truncate">{{ item.name }}</h4>
                                 <p class="text-[10px] text-slate-500">R$ {{ item.suggested_price }}</p>
-                                <span class="text-[9px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-medium">{{ item.category }}</span>
+                                <span class="text-[9px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-medium">{{ item.get_category_display }}</span>
                             </div>
                             <form method="POST">
                                 {% csrf_token %}
