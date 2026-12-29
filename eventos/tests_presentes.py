@@ -192,6 +192,9 @@ class CasalPresentesTestCase(TestCase):
         item_ambos.full_clean()
         self.assertNotIn('example.com', item_ambos.imagem_exibicao)
 
+        session_b = self.client.session
+        session_b[f'evento_painel_{self.evento_b.id}'] = True
+        session_b.save()
         response_b = self.client.get(f'/{self.evento_b.slug}/painel/presentes/')
         self.assertEqual(response_b.status_code, 200)
         self.assertNotContains(response_b, "Jantar Romântico")
