@@ -410,7 +410,7 @@ class CatalogoPresente(models.Model):
 
 class CasouCaseiPresente(models.Model):
     evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='presentes', verbose_name="Evento")
-    catalogo_item = models.ForeignKey(CatalogoPresente, on_delete=models.SET_NULL, null=True, blank=True, related_name='presentes_escolhidos', verbose_name="Item do Catálogo")
+    catalogo_item = models.ForeignKey(CatalogoPresente, on_delete=models.CASCADE, null=True, blank=True, related_name='presentes_escolhidos', verbose_name="Item do Catálogo")
     name = models.CharField(max_length=200, verbose_name="Nome do Presente")
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Valor (R$)")
     category = models.CharField(max_length=100, default='Outros', verbose_name="Categoria")

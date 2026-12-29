@@ -1,8 +1,69 @@
 from django import forms
 from django.contrib import admin
+from django.contrib.admin import helpers
+from django.template.response import TemplateResponse
 from django.contrib.auth.hashers import make_password
 from django.utils.html import format_html
 from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, CatalogoPresente
+
+@admin.action(description="Excluir selecionados")
+def excluir_catalogo_selecionados(modeladmin, request, queryset):
+    selected = request.POST.getlist(helpers.ACTION_CHECKBOX_NAME)
+    if not selected:
+        selected = [str(obj.pk) for obj in queryset]
+    
+    event_presents = CasouCaseiPresente.objects.filter(catalogo_item__in=queryset)
+    contribuicoes = CasouCaseiContribuicaoPresente.objects.filter(presente__in=event_presents)
+
+    if request.POST.get('post') == 'yes':
+        count_cat = queryset.count()
+        count_p = event_presents.count()
+        count_c = contribuicoes.count()
+        queryset.delete()
+        modeladmin.message_user(request, f"{count_cat} item(ns) do catálogo, {count_p} presente(s) de eventos e {count_c} contribuição(ões) excluídos com sucesso.")
+        return None
+
+    context = {
+        **modeladmin.admin_site.each_context(request),
+        'title': "Tem certeza?",
+        'queryset': queryset,
+        'event_presents_count': event_presents.count(),
+        'contribuicoes_count': contribuicoes.count(),
+        'opts': modeladmin.model._meta,
+        'action_name': 'excluir_catalogo_selecionados',
+        'select_across': request.POST.get('select_across', '0'),
+        'helpers': helpers,
+        'selected': selected,
+    }
+    return TemplateResponse(request, 'admin/eventos/catalogopresente/delete_selected_confirmation.html', context)
+
+@admin.action(description="Excluir selecionados")
+def excluir_presentes_selecionados(modeladmin, request, queryset):
+    selected = request.POST.getlist(helpers.ACTION_CHECKBOX_NAME)
+    if not selected:
+        selected = [str(obj.pk) for obj in queryset]
+
+    contribuicoes = CasouCaseiContribuicaoPresente.objects.filter(presente__in=queryset)
+
+    if request.POST.get('post') == 'yes':
+        count_p = queryset.count()
+        count_c = contribuicoes.count()
+        queryset.delete()
+        modeladmin.message_user(request, f"{count_p} presente(s) e {count_c} contribuição(ões) excluídos com sucesso.")
+        return None
+
+    context = {
+        **modeladmin.admin_site.each_context(request),
+        'title': "Tem certeza?",
+        'queryset': queryset,
+        'contribuicoes_count': contribuicoes.count(),
+        'opts': modeladmin.model._meta,
+        'action_name': 'excluir_presentes_selecionados',
+        'select_across': request.POST.get('select_across', '0'),
+        'helpers': helpers,
+        'selected': selected,
+    }
+    return TemplateResponse(request, 'admin/eventos/casoucaseipresente/delete_selected_confirmation.html', context)
 
 class EventoAdminForm(forms.ModelForm):
     senha_painel = forms.CharField(
@@ -58,6 +119,7 @@ class CatalogoPresenteAdmin(admin.ModelAdmin):
     list_editable = ('is_active', 'order')
     fields = ('name', 'category', 'suggested_price', 'image', 'imagem_url', 'largura', 'altura', 'is_active', 'order', 'image_preview')
     readonly_fields = ('image_preview',)
+    actions = [excluir_catalogo_selecionados]
 
     def image_thumbnail(self, obj):
         img_url = None
@@ -96,6 +158,7 @@ class CasouCaseiPresenteAdmin(admin.ModelAdmin):
     list_display = ('name', 'price', 'evento', 'catalogo_item')
     list_filter = ('evento', 'catalogo_item')
     search_fields = ('name',)
+    actions = [excluir_presentes_selecionados]
 
 @admin.register(CasouCaseiContribuicaoPresente)
 class CasouCaseiContribuicaoPresenteAdmin(admin.ModelAdmin):
