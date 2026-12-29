@@ -121,6 +121,11 @@ class CatalogoPresenteAdmin(admin.ModelAdmin):
     readonly_fields = ('image_preview',)
     actions = [excluir_catalogo_selecionados]
 
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop('delete_selected', None)
+        return actions
+
     def image_thumbnail(self, obj):
         img_url = None
         if obj.image and hasattr(obj.image, 'url'):
@@ -159,6 +164,14 @@ class CasouCaseiPresenteAdmin(admin.ModelAdmin):
     list_filter = ('evento', 'catalogo_item')
     search_fields = ('name',)
     actions = [excluir_presentes_selecionados]
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop('delete_selected', None)
+        return actions
+
+    def has_module_permission(self, request):
+        return False
 
 @admin.register(CasouCaseiContribuicaoPresente)
 class CasouCaseiContribuicaoPresenteAdmin(admin.ModelAdmin):
