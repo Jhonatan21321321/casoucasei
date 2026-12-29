@@ -274,7 +274,7 @@ def casal_presentes_view(request, slug):
     busca_catalogo = request.GET.get('busca_catalogo', '').strip()
     if busca_catalogo:
         catalogo_items = catalogo_items.filter(name__icontains=busca_catalogo)
-    catalogo_categories = CatalogoPresente.objects.filter(is_active=True).values_list('category', flat=True).distinct()
+    catalogo_categories = CatalogoPresente.CategoriaCatalogo.choices
 
     if request.method == 'POST':
         action = request.POST.get('action')

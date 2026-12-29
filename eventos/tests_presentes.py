@@ -198,3 +198,48 @@ class CasalPresentesTestCase(TestCase):
         response_b = self.client.get(f'/{self.evento_b.slug}/painel/presentes/')
         self.assertEqual(response_b.status_code, 200)
         self.assertNotContains(response_b, "Jantar Romântico")
+
+    def test_catalogo_categoria_choices_e_filtro(self):
+        from django.core.exceptions import ValidationError
+
+        # 1. Categoria válida
+        item_valido = CatalogoPresente(
+            name="Liquidificador",
+            suggested_price=Decimal("120.00"),
+            category="eletroportateis"
+        )
+        item_valido.full_clean()
+        self.assertEqual(item_valido.category, "eletroportateis")
+        self.assertEqual(item_valido.get_category_display(), "Eletroportáteis")
+
+        # 2. Categoria inválida rejeitada
+        item_invalido = CatalogoPresente(
+            name="Invalido",
+            suggested_price=Decimal("10.00"),
+            category="categoria-inexistente"
+        )
+        with self.assertRaises(ValidationError):
+            item_invalido.full_clean()
+
+        # 3. Teste de filtro por categoria no painel
+        CatalogoPresente.objects.create(
+            name="Panela",
+            suggested_price=Decimal("80.00"),
+            category="cozinha",
+            is_active=True
+        )
+        CatalogoPresente.objects.create(
+            name="Sofá",
+            suggested_price=Decimal("1500.00"),
+            category="sala",
+            is_active=True
+        )
+
+        session = self.client.session
+        session[f'evento_painel_{self.evento_a.id}'] = True
+        session.save()
+
+        response = self.client.get(f'/{self.evento_a.slug}/painel/presentes/?cat_catalogo=cozinha')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Panela")
+        self.assertNotContains(response, "Sofá")
