@@ -500,12 +500,29 @@ class CasouCaseiContribuicaoPresente(models.Model):
     contributor_name = models.CharField(max_length=150, verbose_name="Nome do Convidado")
     message = models.TextField(max_length=300, blank=True, null=True, verbose_name="Recado Opcional")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDENTE', verbose_name="Status")
+    transaction_id = models.CharField(max_length=255, blank=True, null=True, verbose_name="ID da Transação InfinitePay")
     created_at = models.DateTimeField(auto_now_add=True)
 
     objects = ContribuicaoPresenteManager()
 
     def __str__(self):
         return f"{self.contributor_name} - {self.presente.name} ({self.get_status_display()})"
+
+
+class InfinitePayWebhookLog(models.Model):
+    transaction_id = models.CharField(max_length=255, blank=True, null=True, verbose_name="ID da Transação")
+    status = models.CharField(max_length=100, blank=True, null=True, verbose_name="Status")
+    payload = models.TextField(verbose_name="Payload JSON")
+    processed = models.BooleanField(default=False, verbose_name="Processado")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Log de Webhook InfinitePay"
+        verbose_name_plural = "Logs de Webhook InfinitePay"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Webhook {self.transaction_id} - {self.status} ({self.created_at})"
 
 class PaginaQuerySet(models.QuerySet):
     def for_evento(self, evento):
