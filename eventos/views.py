@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
-from django.http import Http404
+from django.http import Http404, HttpResponse
+from django.core.cache import cache
 from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout, ConviteDigital, AlbumFoto, Enquete, OpcaoEnquete, VotoEnquete
 import html
 
@@ -182,4 +183,21 @@ def evento_convite_digital_publico_view(request, slug):
     return render(request, 'eventos/convite_digital_publico.html', {
         'evento': evento,
         'convite_data': convite_data,
+    })
+
+def obrigado_view(request):
+    ip = request.META.get('REMOTE_ADDR', '0.0.0.0')
+    cache_key = f'ratelimit_obrigado_{ip}'
+    requests = cache.get(cache_key, 0)
+    if requests >= 30:
+        return HttpResponse("Muitas requisições. Tente novamente mais tarde.", status=429)
+    cache.set(cache_key, requests + 1, 60)
+
+    slug = request.GET.get('e', '').strip()
+    evento = None
+    if slug:
+        evento = Evento.objects.filter(slug=slug).first()
+
+    return render(request, 'eventos/obrigado.html', {
+        'evento': evento,
     })
