@@ -1,12 +1,8 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Obrigado pelo Presente - CasouCasei</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-center items-center px-4">
+{% extends 'eventos/base_publico.html' %}
+
+{% block title %}Obrigado pelo Presente - CasouCasei{% endblock %}
+
+{% block content %}
     <div class="bg-white shadow-lg rounded-2xl p-8 max-w-md w-full border border-slate-100 text-center space-y-6">
         <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold shadow-inner">
             🎁
@@ -38,5 +34,4 @@
             {% endif %}
         </div>
     </div>
-</body>
-</html>
+{% endblock %}
