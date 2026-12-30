@@ -24,7 +24,7 @@ class ObrigadoViewTestCase(TestCase):
     def test_obrigado_slug_valido(self):
         response = self.client.get('/obrigado/?e=ana-e-bruno')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Ana & Bruno")
+        self.assertContains(response, "Ana &amp; Bruno")
 
     def test_obrigado_slug_inexistente(self):
         response = self.client.get('/obrigado/?e=slug-que-nao-existe')
