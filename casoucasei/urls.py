@@ -6,6 +6,7 @@ from django.views.static import serve
 from casoucasei.views import homepage_view
 from eventos.painel_views import nao_vinculado_geral_view, accounts_login_redirect_view, accounts_signup_redirect_view
 from eventos.self_service_views import criar_casamento_view, selecionar_casamento_view, universal_logout_view
+from eventos.webhook_views import infinitepay_webhook_view
 
 def healthz(request):
     return HttpResponse("OK", status=200)
@@ -15,6 +16,7 @@ def serve_media(request, path):
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('webhooks/infinitepay/', infinitepay_webhook_view, name='infinitepay_webhook'),
     path('healthz', healthz, name='healthz'),
     path('accounts/login/', accounts_login_redirect_view, name='account_login'),
     path('accounts/signup/', accounts_signup_redirect_view, name='account_signup'),
