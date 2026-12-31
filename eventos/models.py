@@ -398,10 +398,14 @@ class CatalogoPresente(models.Model):
         w = f'width="{self.largura}"' if self.largura else ''
         h = f'height="{self.altura}"' if self.altura else ''
         style = '' if (self.largura and self.altura) else 'aspect-ratio: 1/1; object-fit: cover;'
-        style_attr = f'style="{style}"' if style else ''
+        if style:
+            return format_html(
+                '<img src="{}" alt="{}" loading="lazy" decoding="async" {} {} style="{}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=\'{}\';" />',
+                src, self.name, w, h, style, fallback
+            )
         return format_html(
-            '<img src="{}" alt="{}" loading="lazy" decoding="async" {} {} {} referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=\'{}\';" />',
-            src, self.name, w, h, style_attr, fallback
+            '<img src="{}" alt="{}" loading="lazy" decoding="async" {} {} referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=\'{}\';" />',
+            src, self.name, w, h, fallback
         )
 
     def __str__(self):
@@ -453,10 +457,14 @@ class CasouCaseiPresente(models.Model):
         w = f'width="{self.largura}"' if self.largura else ''
         h = f'height="{self.altura}"' if self.altura else ''
         style = '' if (self.largura and self.altura) else 'aspect-ratio: 1/1; object-fit: cover;'
-        style_attr = f'style="{style}"' if style else ''
+        if style:
+            return format_html(
+                '<img src="{}" alt="{}" loading="lazy" decoding="async" {} {} style="{}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=\'{}\';" />',
+                src, self.name, w, h, style, fallback
+            )
         return format_html(
-            '<img src="{}" alt="{}" loading="lazy" decoding="async" {} {} {} referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=\'{}\';" />',
-            src, self.name, w, h, style_attr, fallback
+            '<img src="{}" alt="{}" loading="lazy" decoding="async" {} {} referrerpolicy="no-referrer" onerror="this.onerror=null; this.src=\'{}\';" />',
+            src, self.name, w, h, fallback
         )
 
     def __str__(self):
