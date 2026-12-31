@@ -283,7 +283,7 @@
                                     <p class="text-rose-600 font-bold text-xl">R$ {{ p.price }}</p>
                                 </div>
                             </div>
-                            <div class="p-6 pt-0 space-y-2">
+                            <div class="p-6 pt-0">
                                 <form method="POST" action="{% url 'cart_add_view' evento.slug %}">
                                     {% csrf_token %}
                                     <input type="hidden" name="presente_id" value="{{ p.id }}">
@@ -292,9 +292,6 @@
                                         🛒 Adicionar ao carrinho
                                     </button>
                                 </form>
-                                <button onclick="openPixModal('{{ p.name }}', '{{ p.price }}', '{{ p.pix_key_override|default:evento.pix_key }}', '{{ p.id }}')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2 px-4 rounded-xl transition duration-200 text-xs text-center">
-                                    🎁 Presentear via Pix direto
-                                </button>
                             </div>
                         </div>
                     {% endfor %}

@@ -3,54 +3,83 @@
 {% block title %}Pagamento - {{ evento.title }}{% endblock %}
 
 {% block content %}
-    <div class="bg-white shadow-lg rounded-2xl p-6 sm:p-8 max-w-md w-full border border-slate-100 space-y-6">
-        <div class="text-center pb-4 border-b border-slate-100">
-            <h1 class="text-xl font-serif font-bold text-slate-900">Pagamento via InfinitePay</h1>
-            <p class="text-xs text-slate-500 mt-0.5">{{ evento.couple_names }}</p>
-        </div>
+<div class="w-full max-w-lg mx-auto py-8 px-4 sm:px-6">
+    <!-- Cabeçalho com o nome do casal -->
+    <div class="text-center mb-6 space-y-1">
+        <span class="text-xs font-semibold uppercase tracking-widest text-rose-600">Casamento</span>
+        <h1 class="text-2xl sm:text-3xl font-bold font-serif text-slate-900">{{ evento.couple_names }}</h1>
+        <p class="text-xs text-slate-500">{{ evento.title }}</p>
+    </div>
 
-        <!-- Stepper / Indicador -->
-        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-            <span>1. Carrinho</span>
-            <span>→</span>
-            <span>2. Informações</span>
-            <span>→</span>
-            <span class="text-rose-600 font-bold">3. Pagamento</span>
-            <span>→</span>
-            <span>4. Confirmação</span>
+    <!-- Indicador de 4 etapas (atual destacada) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-6">
+        <div class="grid grid-cols-4 text-center text-[10px] sm:text-xs font-semibold">
+            <div class="text-slate-400">1. Carrinho</div>
+            <div class="text-slate-400">2. Info</div>
+            <div class="text-rose-600 font-bold">3. Pagto</div>
+            <div class="text-slate-400">4. Ok</div>
         </div>
+        <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+            <div class="bg-rose-600 h-full rounded-full w-3/4"></div>
+        </div>
+    </div>
 
-        {% if messages %}
-            <div class="space-y-2">
-                {% for message in messages %}
-                    <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
+    <!-- Alertas -->
+    {% if messages %}
+        <div class="space-y-2 mb-6">
+            {% for message in messages %}
+                <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Card Principal -->
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 space-y-6">
+        <div class="pb-4 border-b border-slate-100 space-y-1">
+            <h2 class="font-serif font-bold text-lg text-slate-900">Finalizar Pagamento</h2>
+            <p class="text-xs text-slate-500">Conclua o pagamento de forma segura com InfinitePay.</p>
+        </div>
 
         <div class="space-y-4">
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2.5">
                 <div class="flex justify-between text-xs text-slate-600">
                     <span>Responsável:</span>
-                    <span class="font-medium text-slate-900">{{ pedido.name }}</span>
+                    <span class="font-semibold text-slate-900">{{ pedido.name }}</span>
                 </div>
                 <div class="flex justify-between text-xs text-slate-600">
-                    <span>Total a pagar:</span>
-                    <span class="font-bold text-rose-600 text-sm">R$ {{ pedido.total_amount }}</span>
+                    <span>E-mail:</span>
+                    <span class="font-medium text-slate-800">{{ pedido.email }}</span>
+                </div>
+                <div class="flex justify-between text-xs text-slate-900 font-serif font-bold pt-2 border-t border-slate-200">
+                    <span>Total a Pagar:</span>
+                    <span class="text-rose-600 text-base">R$ {{ pedido.total_amount }}</span>
                 </div>
             </div>
 
-            <form method="POST" class="space-y-3">
+            <form method="POST" class="space-y-3 pt-2">
                 {% csrf_token %}
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 px-4 rounded-xl transition text-xs shadow-sm text-center">
-                    💳 Pagar com InfinitePay
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 px-4 rounded-xl transition text-xs shadow-sm flex items-center justify-center gap-2 text-center">
+                    <span>💳 Pagar com InfinitePay</span>
+                    <span>→</span>
                 </button>
-                <a href="{% url 'cart_view' evento.slug %}" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl transition text-xs inline-block text-center">
+                <a href="{% url 'cart_view' evento.slug %}" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-3 px-4 rounded-xl transition text-xs inline-block text-center">
                     Voltar ao Carrinho
                 </a>
             </form>
         </div>
     </div>
+
+    <!-- Selo de Ambiente Seguro & Rodapé -->
+    <div class="mt-8 text-center space-y-3">
+        <div class="inline-flex items-center gap-1.5 text-[11px] text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 shadow-sm">
+            <span>🔒</span>
+            <span>Ambiente 100% Seguro com Criptografia SSL e InfinitePay</span>
+        </div>
+        <footer class="text-[11px] text-slate-400">
+            CasouCasei &copy; 2026 - Plataforma Multi-Casal
+        </footer>
+    </div>
+</div>
 {% endblock %}
