@@ -7,7 +7,9 @@ RUN ARCH=$(uname -m) && \
     chmod +x /usr/local/bin/tailwindcss
 
 COPY . /app/
-RUN mkdir -p /app/static/css
+RUN mkdir -p /app/static/css && \
+    echo "@tailwind base; @tailwind components; @tailwind utilities;" > /app/static/css/input.css && \
+    tailwindcss -i /app/static/css/input.css -o /app/static/css/output.css --minify
 
 FROM python:3.11-slim
 WORKDIR /app
