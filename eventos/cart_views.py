@@ -62,8 +62,11 @@ def cart_add_view(request, slug):
         return redirect('evento_publico_view', slug=slug)
     evento = get_object_or_404(Evento, slug=slug)
     presente_id = request.POST.get('presente_id')
+    
+    # get_object_or_404 raises Http404 (not caught by generic Exception block) when present doesn't belong to event
+    presente = get_object_or_404(CasouCaseiPresente, evento=evento, id=presente_id)
+    
     try:
-        presente = get_object_or_404(CasouCaseiPresente, evento=evento, id=presente_id)
         qty = int(request.POST.get('quantity', 1))
         qty = max(1, qty)
         
