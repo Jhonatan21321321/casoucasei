@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import evento_publico_view, evento_pagina_publica_view, evento_convite_digital_publico_view
+from .cart_views import cart_view, cart_add_view, cart_remove_view, cart_info_view
 from .painel_views import (
     casal_login_view, casal_logout_view, casal_dashboard_view, 
     casal_convidados_csv_view, casal_mensagem_acao_view, casal_contribuicao_acao_view,
@@ -56,5 +57,9 @@ urlpatterns = [
     path('<slug:slug>/painel/', casal_dashboard_view, name='casal_dashboard_view'),
     path('<slug:slug>/pagina/<slug:page_slug>/', evento_pagina_publica_view, name='evento_pagina_publica_view'),
     path('<slug:slug>/convite/', evento_convite_digital_publico_view, name='evento_convite_digital_publico_view'),
+    path('<slug:slug>/carrinho/', cart_view, name='cart_view'),
+    path('<slug:slug>/carrinho/adicionar/', cart_add_view, name='cart_add_view'),
+    path('<slug:slug>/carrinho/remover/', cart_remove_view, name='cart_remove_view'),
+    path('<slug:slug>/carrinho/informacoes/', cart_info_view, name='cart_info_view'),
     path('<slug:slug>/', evento_publico_view, name='evento_publico_view'),
 ]

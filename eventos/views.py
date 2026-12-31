@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.http import Http404, HttpResponse
 from django.core.cache import cache
 from .models import Evento, CasouCaseiFotoGaleria, CasouCaseiMensagem, CasouCaseiPresente, CasouCaseiContribuicaoPresente, Pagina, BlocoPagina, ConfigLayout, ConviteDigital, AlbumFoto, Enquete, OpcaoEnquete, VotoEnquete
+from .cart_views import get_cart_data
 import html
 
 def sanitize_html(text):
@@ -110,6 +111,7 @@ def evento_publico_view(request, slug):
         voter_id = request.get_signed_cookie(f'voter_enquete_{enq.id}', default=None)
         enq.ja_votou = bool(voter_id and VotoEnquete.objects.filter(enquete=enq, voter_identifier=voter_id).exists())
 
+    _, _, cart_count, _ = get_cart_data(request, evento)
     response = render(request, 'eventos/site_casal.html', {
         'evento': evento,
         'site_data': site_data,
@@ -121,6 +123,7 @@ def evento_publico_view(request, slug):
         'presentes': presentes,
         'albuns_vinculados': albuns_vinculados,
         'enquetes_vinculadas': enquetes_vinculadas,
+        'cart_count': cart_count,
     })
     if hasattr(request, '_set_voter_cookie'):
         c_name, c_val = request._set_voter_cookie
@@ -159,6 +162,7 @@ def evento_pagina_publica_view(request, slug, page_slug):
         voter_id = request.get_signed_cookie(f'voter_enquete_{enq.id}', default=None)
         enq.ja_votou = bool(voter_id and VotoEnquete.objects.filter(enquete=enq, voter_identifier=voter_id).exists())
 
+    _, _, cart_count, _ = get_cart_data(request, evento)
     response = render(request, 'eventos/site_casal.html', {
         'evento': evento,
         'site_data': site_data,
@@ -170,6 +174,7 @@ def evento_pagina_publica_view(request, slug, page_slug):
         'presentes': presentes,
         'albuns_vinculados': albuns_vinculados,
         'enquetes_vinculadas': enquetes_vinculadas,
+        'cart_count': cart_count,
     })
     if hasattr(request, '_set_voter_cookie'):
         c_name, c_val = request._set_voter_cookie

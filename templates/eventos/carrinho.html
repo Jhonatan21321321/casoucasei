@@ -1,0 +1,79 @@
+{% extends 'eventos/base_publico.html' %}
+
+{% block title %}Carrinho de Presentes - {{ evento.title }}{% endblock %}
+
+{% block content %}
+    <div class="bg-white shadow-lg rounded-2xl p-6 sm:p-8 max-w-md w-full border border-slate-100 space-y-6">
+        <div class="text-center pb-4 border-b border-slate-100">
+            <h1 class="text-xl font-serif font-bold text-slate-900">Carrinho de Presentes</h1>
+            <p class="text-xs text-slate-500 mt-0.5">{{ evento.couple_names }}</p>
+        </div>
+
+        <!-- Stepper / Indicador -->
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <span class="text-rose-600 font-bold">1. Carrinho</span>
+            <span>→</span>
+            <span>2. Informações</span>
+            <span>→</span>
+            <span>3. Pagamento</span>
+            <span>→</span>
+            <span>4. Confirmação</span>
+        </div>
+
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if not cart_items %}
+            <div class="text-center py-8 space-y-4">
+                <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto text-xl">🛒</div>
+                <p class="text-xs text-slate-500">Seu carrinho está vazio.</p>
+                <a href="{% url 'evento_publico_view' evento.slug %}" class="inline-block bg-rose-600 hover:bg-rose-700 text-white font-medium py-2.5 px-4 rounded-xl transition text-xs shadow-sm">
+                    Ver Lista de Presentes
+                </a>
+            </div>
+        {% else %}
+            <div class="divide-y divide-slate-100 space-y-4 max-h-72 overflow-y-auto pr-1">
+                {% for item in cart_items %}
+                    <div class="pt-4 first:pt-0 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 flex items-center justify-center bg-slate-50">
+                                {{ item.presente.render_img_tag }}
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-serif font-bold text-xs text-slate-900 truncate">{{ item.presente.name }}</h4>
+                                <p class="text-[11px] text-slate-500">Qtd: {{ item.quantity }} × R$ {{ item.presente.price }}</p>
+                                <p class="text-xs font-bold text-rose-600">R$ {{ item.subtotal }}</p>
+                            </div>
+                        </div>
+                        <form method="POST" action="{% url 'cart_remove_view' evento.slug %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="presente_id" value="{{ item.presente.id }}">
+                            <button type="submit" class="text-slate-400 hover:text-rose-600 p-2 text-xs font-bold" title="Remover">✕</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex justify-between items-center font-serif font-bold text-base text-slate-900">
+                <span>Total:</span>
+                <span class="text-rose-600">R$ {{ cart_total }}</span>
+            </div>
+
+            <div class="space-y-2 pt-2">
+                <a href="{% url 'cart_info_view' evento.slug %}" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 px-4 rounded-xl transition text-xs inline-block text-center shadow-sm">
+                    Próximo passo →
+                </a>
+                <a href="{% url 'evento_publico_view' evento.slug %}" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl transition text-xs inline-block text-center">
+                    Adicionar presentes
+                </a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

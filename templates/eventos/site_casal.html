@@ -22,6 +22,14 @@
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased font-texts">
+    <!-- Floating Cart Icon -->
+    <div class="fixed top-4 right-4 z-50">
+        <a href="{% url 'cart_view' evento.slug %}" class="bg-white text-slate-900 px-4 py-2.5 rounded-2xl shadow-lg border border-slate-200 font-medium text-xs flex items-center gap-2 hover:bg-rose-50 hover:border-rose-200 transition">
+            <span>🛒</span>
+            <span>Carrinho</span>
+            <span class="bg-rose-600 text-white font-bold px-2 py-0.5 rounded-full text-[10px]" id="cartCount">{{ cart_count|default:0 }}</span>
+        </a>
+    </div>
     <!-- Header / Hero -->
     <header class="relative bg-slate-900 text-white overflow-hidden">
         {% if site_data.cover_image %}
@@ -275,9 +283,17 @@
                                     <p class="text-rose-600 font-bold text-xl">R$ {{ p.price }}</p>
                                 </div>
                             </div>
-                            <div class="p-6 pt-0">
-                                <button onclick="openPixModal('{{ p.name }}', '{{ p.price }}', '{{ p.pix_key_override|default:evento.pix_key }}', '{{ p.id }}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-4 rounded-xl transition duration-200 text-sm shadow-sm text-center">
-                                    🎁 Presentear via Pix
+                            <div class="p-6 pt-0 space-y-2">
+                                <form method="POST" action="{% url 'cart_add_view' evento.slug %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="presente_id" value="{{ p.id }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-2.5 px-4 rounded-xl transition duration-200 text-sm shadow-sm text-center">
+                                        🛒 Adicionar ao carrinho
+                                    </button>
+                                </form>
+                                <button onclick="openPixModal('{{ p.name }}', '{{ p.price }}', '{{ p.pix_key_override|default:evento.pix_key }}', '{{ p.id }}')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2 px-4 rounded-xl transition duration-200 text-xs text-center">
+                                    🎁 Presentear via Pix direto
                                 </button>
                             </div>
                         </div>
