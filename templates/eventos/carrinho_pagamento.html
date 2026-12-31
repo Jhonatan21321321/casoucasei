@@ -1,0 +1,56 @@
+{% extends 'eventos/base_publico.html' %}
+
+{% block title %}Pagamento - {{ evento.title }}{% endblock %}
+
+{% block content %}
+    <div class="bg-white shadow-lg rounded-2xl p-6 sm:p-8 max-w-md w-full border border-slate-100 space-y-6">
+        <div class="text-center pb-4 border-b border-slate-100">
+            <h1 class="text-xl font-serif font-bold text-slate-900">Pagamento via InfinitePay</h1>
+            <p class="text-xs text-slate-500 mt-0.5">{{ evento.couple_names }}</p>
+        </div>
+
+        <!-- Stepper / Indicador -->
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <span>1. Carrinho</span>
+            <span>→</span>
+            <span>2. Informações</span>
+            <span>→</span>
+            <span class="text-rose-600 font-bold">3. Pagamento</span>
+            <span>→</span>
+            <span>4. Confirmação</span>
+        </div>
+
+        {% if messages %}
+            <div class="space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-xl text-xs {% if message.tags == 'error' %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="space-y-4">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
+                <div class="flex justify-between text-xs text-slate-600">
+                    <span>Responsável:</span>
+                    <span class="font-medium text-slate-900">{{ pedido.name }}</span>
+                </div>
+                <div class="flex justify-between text-xs text-slate-600">
+                    <span>Total a pagar:</span>
+                    <span class="font-bold text-rose-600 text-sm">R$ {{ pedido.total_amount }}</span>
+                </div>
+            </div>
+
+            <form method="POST" class="space-y-3">
+                {% csrf_token %}
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 px-4 rounded-xl transition text-xs shadow-sm text-center">
+                    💳 Pagar com InfinitePay
+                </button>
+                <a href="{% url 'cart_view' evento.slug %}" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl transition text-xs inline-block text-center">
+                    Voltar ao Carrinho
+                </a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

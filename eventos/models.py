@@ -517,6 +517,37 @@ class CasouCaseiContribuicaoPresente(models.Model):
         return f"{self.contributor_name} - {self.presente.name} ({self.get_status_display()})"
 
 
+class PedidoPresente(models.Model):
+    STATUS_CHOICES = [
+        ('PENDENTE', 'Pendente'),
+        ('CONFIRMADO', 'Confirmado'),
+        ('CANCELADO', 'Cancelado'),
+    ]
+    evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='pedidos', verbose_name="Evento")
+    name = models.CharField(max_length=150, verbose_name="Nome do Convidado")
+    email = models.EmailField(verbose_name="E-mail")
+    phone = models.CharField(max_length=50, blank=True, null=True, verbose_name="Telefone")
+    message = models.TextField(max_length=500, blank=True, null=True, verbose_name="Mensagem")
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Valor Total")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDENTE', verbose_name="Status")
+    transaction_id = models.CharField(max_length=255, blank=True, null=True, verbose_name="ID da Transação InfinitePay")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Pedido #{self.id} - {self.name} ({self.evento.title}) - R$ {self.total_amount}"
+
+
+class ItemPedido(models.Model):
+    pedido = models.ForeignKey(PedidoPresente, on_delete=models.CASCADE, related_name='itens', verbose_name="Pedido")
+    presente = models.ForeignKey(CasouCaseiPresente, on_delete=models.CASCADE, related_name='itens_pedido', verbose_name="Presente")
+    quantity = models.PositiveIntegerField(default=1, verbose_name="Quantidade")
+    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Preço Unitário (Banco)")
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Subtotal")
+
+    def __str__(self):
+        return f"{self.quantity}x {self.presente.name} (R$ {self.price})"
+
+
 class InfinitePayWebhookLog(models.Model):
     transaction_id = models.CharField(max_length=255, blank=True, null=True, verbose_name="ID da Transação")
     status = models.CharField(max_length=100, blank=True, null=True, verbose_name="Status")
